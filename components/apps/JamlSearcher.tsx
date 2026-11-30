@@ -1877,7 +1877,7 @@ export const JamlSearcher: React.FC<JamlSearcherProps> = ({
       } else if (e.key === '[' && analyzed) {
         e.preventDefault();
         playCardClick(0.95);
-        setSelectedAnte((prev) => Math.max(1, prev - 1));
+        setSelectedAnte((prev) => Math.max(0, prev - 1));
       } else if (e.key === ']' && analyzed) {
         e.preventDefault();
         playCardClick(1.08);
@@ -3134,7 +3134,7 @@ export const JamlSearcher: React.FC<JamlSearcherProps> = ({
                               disabled={selectedAnte <= 0}
                               onClick={() => {
                                 playCardClick(0.95);
-                                setSelectedAnte((p) => Math.max(1, p - 1));
+                                setSelectedAnte((p) => Math.max(0, p - 1));
                               }}
                             >
                               <ChevronLeft size={14} />
