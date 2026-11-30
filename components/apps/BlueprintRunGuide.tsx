@@ -241,7 +241,7 @@ export const BlueprintRunGuide: React.FC<BlueprintRunGuideProps> = ({
 
     // 2. Scan Antes for loop jokers, tags, spectrals, editions, and key vouchers
     for (const a of result.antes) {
-      if (a.ante < 1) continue;
+      if (a.ante < 0) continue;
       const smallTag = decodeTagName(a.smallBlindTag);
       const bigTag = decodeTagName(a.bigBlindTag);
       for (const tagName of [smallTag, bigTag]) {
@@ -394,7 +394,7 @@ export const BlueprintRunGuide: React.FC<BlueprintRunGuideProps> = ({
   const copyMarkdownGuide = () => {
     playCardClick(1.2);
     const lines: string[] = [
-      `# Balatro Run Guide: \`${seed}\` (${deck} Deck · ${stake} Stake · Antes 1–${maxAnte})`,
+      `# Balatro Run Guide: \`${seed}\` (${deck} Deck · ${stake} Stake · Antes 0–${maxAnte})`,
       `> Shop: ${cardsPerRoll} slots/roll · Reroll base: $${baseRerollCost}${chaosClown ? ' (+1 free Chaos)' : ''} · Est. total rerolls: **${totalRerollCount} ($${totalRerollSpend})**`,
       '',
     ];
@@ -563,14 +563,14 @@ export const BlueprintRunGuide: React.FC<BlueprintRunGuideProps> = ({
             No Guide Steps Pinned Yet
           </div>
           <p className="text-[13px] text-[#b7c7ca] max-w-md">
-            Click <strong className="text-[#f5b841]">Auto-Build Guide</strong> to scan Antes 1–{maxAnte} for
+            Click <strong className="text-[#f5b841]">Auto-Build Guide</strong> to scan Antes 0–{maxAnte} for
             Souls, Blueprint/Brainstorm/Baron/Mime, Polychrome/Negative Jokers, and key Vouchers—or
             tap any card in <strong className="text-white">JAML Map</strong> /{' '}
             <strong className="text-white">Shop &amp; Packs</strong> to pin it manually.
           </p>
           <BalButton tone="gold" size="md" onClick={handleAutoBuildGuide}>
             <Wand2 size={15} />
-            <span>Auto-Build Guide (Antes 1–{maxAnte})</span>
+            <span>Auto-Build Guide (Antes 0–{maxAnte})</span>
           </BalButton>
         </BalPanel>
       ) : (
@@ -609,7 +609,7 @@ export const BlueprintRunGuide: React.FC<BlueprintRunGuideProps> = ({
                   <div className="flex flex-wrap items-center gap-1.5">
                     {group.maxShopSlot > 0 && (
                       <span className="rounded-[4px] border border-[#f5b841]/60 bg-[#182426] px-2 py-0.5 text-[12px] text-[#f5b841] tabular-nums">
-                        Shop #{group.maxShopSlot}: {group.anteReroll.rerolls} reroll
+                        Shop slot {group.maxShopSlot - 1}: {group.anteReroll.rerolls} reroll
                         {group.anteReroll.rerolls === 1 ? '' : 's'} (${group.anteReroll.cost})
                       </span>
                     )}

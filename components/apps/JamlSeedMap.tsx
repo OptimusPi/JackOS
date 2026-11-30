@@ -81,7 +81,7 @@ export const JamlSeedMap: React.FC<JamlSeedMapProps> = ({
     }
 
     return result.antes
-      .filter((a) => a.ante >= 1)
+      .filter((a) => a.ante >= 0)
       .map((a) => {
         const shopList = shopByAnte[a.ante] ?? a.shopItems;
         const shopEntries = shopList.map((it, idx) => {
@@ -160,8 +160,7 @@ export const JamlSeedMap: React.FC<JamlSeedMapProps> = ({
 
         const soulEntries = soulsByAnte.get(a.ante) ?? [];
 
-        // Preview the first 4 shop slots inline in the compact map row
-        const previewShop = shopEntries.slice(0, 4);
+        const previewShop = shopEntries;
 
         return {
           ante: a.ante,
@@ -265,7 +264,7 @@ export const JamlSeedMap: React.FC<JamlSeedMapProps> = ({
               setMapMode('all');
             }}
           >
-            All (1–{maxLoadedAnte})
+            All (0–{maxLoadedAnte})
           </BalButton>
           <BalButton
             tone={mapMode === 'matches' ? 'green' : 'slate'}
@@ -298,10 +297,10 @@ export const JamlSeedMap: React.FC<JamlSeedMapProps> = ({
         </div>
       </BalPanel>
 
-      {/* Vertical Topological Ante 1 -> Ante 8 Route Spine */}
+      {/* Ante spine, 0 through the loaded max */}
       {visibleAntes.length === 0 ? (
         <BalPanel className="text-center py-6 text-[14px] text-[#b7c7ca]">
-          No Antes match this map filter. Switch back to <strong>All (1–{maxLoadedAnte})</strong> to view the full run roadmap.
+          No Antes match this map filter. Switch back to <strong>All (0–{maxLoadedAnte})</strong> to view the full run roadmap.
         </BalPanel>
       ) : (
         <div className="relative flex flex-col gap-2.5 pl-4 sm:pl-5">
@@ -461,11 +460,13 @@ export const JamlSeedMap: React.FC<JamlSeedMapProps> = ({
                   {node.shopEntries.length > 0 && (
                     <div className="pt-1.5 border-t border-white/10">
                       <div className="mb-1 flex items-center justify-between text-[12px] text-[#b7c7ca]">
-                        <span>Shop Queue (#1–#{Math.min(8, node.shopEntries.length)})</span>
+                        <span>
+                          Shop slots 0–{node.shopEntries.length - 1}
+                        </span>
                         <span>{node.packCount} booster packs</span>
                       </div>
                       <BalShopBelt showStepButtons={false}>
-                        {node.shopEntries.slice(0, 8).map((entry) => {
+                        {node.shopEntries.map((entry) => {
                           const rKey = `A${node.ante}-shop-${entry.idx}`;
                           return (
                             <BalCard

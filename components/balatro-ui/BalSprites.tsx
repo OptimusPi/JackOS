@@ -211,7 +211,7 @@ export const BalPackSprite: React.FC<{
       delay={140}
       content={
         <div className="text-[13px] text-white">
-          {typeof slotNumber === 'number' ? `Pack #${slotNumber} · ${name}` : name}
+          {typeof slotNumber === 'number' ? `Pack slot ${slotNumber} · ${name}` : name}
         </div>
       }
     >

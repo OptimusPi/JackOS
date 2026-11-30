@@ -206,7 +206,7 @@ export const BalCard: React.FC<BalCardProps> = ({
           {/* Slot Index */}
           {typeof index === 'number' && (
             <span className="absolute top-0.5 left-0.5 rounded-[3px] bg-black/82 px-1 py-0.5 text-[10px] leading-none text-white/95 tabular-nums z-10">
-              #{index + 1}
+              {index}
             </span>
           )}
 
