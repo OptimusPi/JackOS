@@ -287,7 +287,7 @@ export async function exportSeedPosterPng(params: {
       ctx.fillText(decodeJokerEnumName(leg.joker), boxX + 78, 444);
       ctx.font = "16px 'm6x11plus', monospace";
       ctx.fillStyle = '#f5b841';
-      ctx.fillText(`Ante ${leg.ante} · Pack #${leg.packSlot + 1}`, boxX + 78, 470);
+      ctx.fillText(`Ante ${leg.ante} · pack slot ${leg.packSlot}`, boxX + 78, 470);
     });
   }
 

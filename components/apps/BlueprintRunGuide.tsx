@@ -241,20 +241,21 @@ export const BlueprintRunGuide: React.FC<BlueprintRunGuideProps> = ({
 
     // 2. Scan Antes for loop jokers, tags, spectrals, editions, and key vouchers
     for (const a of result.antes) {
-      if (a.ante < 1) continue;
+      if (a.ante < 0) continue;
       const smallTag = decodeTagName(a.smallBlindTag);
       const bigTag = decodeTagName(a.bigBlindTag);
-      for (const tagName of [smallTag, bigTag]) {
-        if (LOOP_TAGS.has(tagName)) {
-          const which = tagName === smallTag ? 'Small blind tag' : 'Big blind tag';
-          pushPick({
-            key: `A${a.ante}-tag-${which}-${tagName}`,
-            ante: a.ante,
-            location: which,
-            name: tagName,
-            edition: null,
-          });
-        }
+      for (const [which, tagName] of [
+        ['Small blind tag', smallTag],
+        ['Big blind tag', bigTag],
+      ] as const) {
+        if (!LOOP_TAGS.has(tagName)) continue;
+        pushPick({
+          key: `A${a.ante}-tag-${which}`,
+          ante: a.ante,
+          location: which,
+          name: tagName,
+          edition: null,
+        });
       }
       const voucherName = decodeVoucherName(a.voucher);
       if (KEY_VOUCHERS.has(voucherName)) {
@@ -317,14 +318,19 @@ export const BlueprintRunGuide: React.FC<BlueprintRunGuideProps> = ({
       if (loc === 'Ante Voucher') return 0;
       if (l.includes('blind tag')) return 1;
       if (l.startsWith('shop slot')) return 2;
-      if (l.startsWith('pack slot')) return 3;
-      if (l.includes('soul pack')) return 4;
+      if (l.includes('soul pack')) return 3;
+      if (l.startsWith('pack slot')) return 4;
       return 5;
     };
+    const loopFirst = (name: string, legendaryKey?: string): number =>
+      legendaryKey || LOOP_TAGS.has(name) || LOOP_SPECTRALS.has(name) || LOOP_JOKERS.has(name)
+        ? 0
+        : 1;
     generated.sort(
       (a, b) =>
         a.ante - b.ante ||
         locationOrder(a.location) - locationOrder(b.location) ||
+        loopFirst(a.name, a.legendaryKey) - loopFirst(b.name, b.legendaryKey) ||
         a.location.localeCompare(b.location, undefined, { numeric: true })
     );
     onSetRoutePicks(generated);
@@ -394,7 +400,7 @@ export const BlueprintRunGuide: React.FC<BlueprintRunGuideProps> = ({
   const copyMarkdownGuide = () => {
     playCardClick(1.2);
     const lines: string[] = [
-      `# Balatro Run Guide: \`${seed}\` (${deck} Deck · ${stake} Stake · Antes 1–${maxAnte})`,
+      `# Balatro Run Guide: \`${seed}\` (${deck} Deck · ${stake} Stake · Antes 0–${maxAnte})`,
       `> Shop: ${cardsPerRoll} slots/roll · Reroll base: $${baseRerollCost}${chaosClown ? ' (+1 free Chaos)' : ''} · Est. total rerolls: **${totalRerollCount} ($${totalRerollSpend})**`,
       '',
     ];
@@ -609,7 +615,7 @@ export const BlueprintRunGuide: React.FC<BlueprintRunGuideProps> = ({
                   <div className="flex flex-wrap items-center gap-1.5">
                     {group.maxShopSlot > 0 && (
                       <span className="rounded-[4px] border border-[#f5b841]/60 bg-[#182426] px-2 py-0.5 text-[12px] text-[#f5b841] tabular-nums">
-                        Shop #{group.maxShopSlot}: {group.anteReroll.rerolls} reroll
+                        Shop slot {group.maxShopSlot - 1}: {group.anteReroll.rerolls} reroll
                         {group.anteReroll.rerolls === 1 ? '' : 's'} (${group.anteReroll.cost})
                       </span>
                     )}
@@ -653,6 +659,11 @@ export const BlueprintRunGuide: React.FC<BlueprintRunGuideProps> = ({
                     const stepEcon = slotNum
                       ? calcRerollStats(slotNum, cardsPerRoll, baseRerollCost, freeRerolls)
                       : null;
+                    const isLoopStep =
+                      LOOP_JOKERS.has(pick.name) ||
+                      LOOP_SPECTRALS.has(pick.name) ||
+                      LOOP_TAGS.has(pick.name) ||
+                      Boolean(pick.legendaryKey);
                     const isShowman = pick.name === 'Showman';
                     const isLeg = LEGENDARY_SET.has(pick.name);
                     const legActive = isLeg && simLegendaries.includes(pick.name);
@@ -687,6 +698,11 @@ export const BlueprintRunGuide: React.FC<BlueprintRunGuideProps> = ({
                             >
                               {pick.name}
                             </span>
+                            {isLoopStep && (
+                              <span className="rounded-[3px] bg-[#2d8a64]/40 border border-[#4bc292] px-1.5 py-0.5 text-[11px] leading-none text-[#9ff2cf]">
+                                Loop
+                              </span>
+                            )}
                             {pick.edition && (
                               <span className="rounded-[3px] bg-[#9e74ce]/35 border border-[#9e74ce] px-1.5 py-0.5 text-[11px] leading-none text-[#e5d2ff]">
                                 {pick.edition}

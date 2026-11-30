@@ -24,6 +24,10 @@ const WATCH_JOKERS = new Set([
 const WATCH_SPECTRALS = new Set(['Ankh']);
 const WATCH_TAGS = new Set(['Negative Tag']);
 
+export function isLoopLandmarkName(name: string): boolean {
+  return WATCH_JOKERS.has(name) || WATCH_SPECTRALS.has(name);
+}
+
 function pushHit(hits: LoopWatchHit[], hit: LoopWatchHit) {
   hits.push(hit);
 }

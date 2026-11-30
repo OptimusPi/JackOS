@@ -195,7 +195,7 @@ export const SeedCardStudio: React.FC<SeedCardStudioProps> = ({
     shopItems.slice(0, 10).forEach((it, i) => {
       const dec = decodeItem(it);
       if (dec.sprite) {
-        list.push({ key: `shop-${i}`, label: `${dec.name} (#${i + 1})`, item: it });
+        list.push({ key: `shop-${i}`, label: `${dec.name} (slot ${i})`, item: it });
       }
     });
     return list;

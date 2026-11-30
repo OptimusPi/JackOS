@@ -123,6 +123,7 @@ import {
   syncAnalyzerLocation,
 } from '../../lib/jamlyzerConfig';
 import { SeedShouldHitStrip } from './SeedShouldHitStrip';
+import { scanLoopWatchHits } from '../../lib/seedLoopWatch';
 import {
   ClauseSection,
   EditableClauseDraft,
@@ -1912,7 +1913,7 @@ export const JamlSearcher: React.FC<JamlSearcherProps> = ({
         matches.push({
           ante: leg.ante,
           subTab: 'shop',
-          location: `Soul Pack #${leg.packSlot + 1}`,
+          location: `Soul pack slot ${leg.packSlot}`,
           name: `The Soul → ${legName}`,
           edition: dec.edition,
         });
@@ -1959,32 +1960,32 @@ export const JamlSearcher: React.FC<JamlSearcherProps> = ({
       }
 
       const shop = analyzed.shopByAnte[a.ante] ?? a.shopItems;
-      shop.forEach((it, idx) => checkItem(a.ante, 'shop', `Shop #${idx + 1}`, it));
+      shop.forEach((it, idx) => checkItem(a.ante, 'shop', `Shop slot ${idx}`, it));
 
       a.packs.forEach((pk, pIdx) => {
         const pkName = decodePackName(pk.pack);
         pk.items.forEach((it) => {
           const info = decodeItem(it);
           if (info.name === 'The Soul' && soulLookup.has(`${a.ante}-${pIdx}`)) return;
-          checkItem(a.ante, 'shop', `Pack #${pIdx + 1} (${pkName})`, it);
+          checkItem(a.ante, 'shop', `Pack slot ${pIdx} (${pkName})`, it);
         });
       });
 
-      a.pulls.judgementJokers.forEach((it, i) => checkItem(a.ante, 'pulls', `Judgement #${i + 1}`, it));
-      a.pulls.wraithJokers.forEach((it, i) => checkItem(a.ante, 'pulls', `Wraith #${i + 1}`, it));
-      a.pulls.rareTagJokers.forEach((it, i) => checkItem(a.ante, 'pulls', `Rare Tag #${i + 1}`, it));
+      a.pulls.judgementJokers.forEach((it, i) => checkItem(a.ante, 'pulls', `Judgement slot ${i}`, it));
+      a.pulls.wraithJokers.forEach((it, i) => checkItem(a.ante, 'pulls', `Wraith slot ${i}`, it));
+      a.pulls.rareTagJokers.forEach((it, i) => checkItem(a.ante, 'pulls', `Rare Tag slot ${i}`, it));
       a.pulls.uncommonTagJokers.forEach((it, i) =>
-        checkItem(a.ante, 'pulls', `Uncommon Tag #${i + 1}`, it)
+        checkItem(a.ante, 'pulls', `Uncommon Tag slot ${i}`, it)
       );
-      a.pulls.riffRaffJokers.forEach((it, i) => checkItem(a.ante, 'pulls', `Riff-Raff #${i + 1}`, it));
-      a.pulls.emperorTarots.forEach((it, i) => checkItem(a.ante, 'pulls', `Emperor #${i + 1}`, it));
+      a.pulls.riffRaffJokers.forEach((it, i) => checkItem(a.ante, 'pulls', `Riff-Raff slot ${i}`, it));
+      a.pulls.emperorTarots.forEach((it, i) => checkItem(a.ante, 'pulls', `Emperor slot ${i}`, it));
       a.pulls.purpleSealTarots.forEach((it, i) =>
-        checkItem(a.ante, 'pulls', `Purple Seal / 8-Ball #${i + 1}`, it)
+        checkItem(a.ante, 'pulls', `Purple Seal / 8-Ball slot ${i}`, it)
       );
       a.pulls.sixthSenseSpectrals.forEach((it, i) =>
-        checkItem(a.ante, 'pulls', `Sixth Sense #${i + 1}`, it)
+        checkItem(a.ante, 'pulls', `Sixth Sense slot ${i}`, it)
       );
-      a.pulls.seanceSpectrals.forEach((it, i) => checkItem(a.ante, 'pulls', `Séance #${i + 1}`, it));
+      a.pulls.seanceSpectrals.forEach((it, i) => checkItem(a.ante, 'pulls', `Séance slot ${i}`, it));
     }
 
     matches.sort(
@@ -2038,19 +2039,19 @@ export const JamlSearcher: React.FC<JamlSearcherProps> = ({
       recordJoker(
         leg.item,
         leg.ante,
-        `Soul Pack #${leg.packSlot + 1}`,
+        `Soul pack slot ${leg.packSlot}`,
         'Legendary',
         decodeJokerEnumName(leg.joker)
       );
     }
 
     for (const a of analyzed.result.antes) {
-      if (a.ante < 1) continue;
+      if (a.ante < 0) continue;
       const shop = analyzed.shopByAnte[a.ante] ?? a.shopItems;
-      shop.forEach((it, idx) => recordJoker(it, a.ante, `Shop #${idx + 1}`));
+      shop.forEach((it, idx) => recordJoker(it, a.ante, `Shop slot ${idx}`));
       a.packs.forEach((pk, pIdx) => {
         const pkLabel = decodePackName(pk.pack);
-        pk.items.forEach((it) => recordJoker(it, a.ante, `P${pIdx + 1} ${pkLabel}`));
+        pk.items.forEach((it) => recordJoker(it, a.ante, `Pack slot ${pIdx} ${pkLabel}`));
       });
     }
 
@@ -2123,6 +2124,17 @@ export const JamlSearcher: React.FC<JamlSearcherProps> = ({
     return 'menu';
   }, [vibeOut, vibePreset, isSearching, activeTab, analyzerSubTab]);
 
+  const loopHitsByAnte = useMemo(() => {
+    const map = new Map<number, string[]>();
+    if (!analyzed) return map;
+    for (const hit of scanLoopWatchHits(analyzed.result, analyzed.shopByAnte)) {
+      const list = map.get(hit.ante) ?? [];
+      list.push(`${hit.label} · ${hit.location}`);
+      map.set(hit.ante, list);
+    }
+    return map;
+  }, [analyzed]);
+
   const soulsByAnte = useMemo(() => {
     const map = new Map<number, string[]>();
     if (!analyzed) return map;
@@ -2170,7 +2182,7 @@ export const JamlSearcher: React.FC<JamlSearcherProps> = ({
               index={idx}
               width={tileWidth}
               selected={routeKeySet.has(rKey)}
-              onClick={() => toggleRouteCard(rKey, ante, `${title} #${idx + 1}`, item)}
+              onClick={() => toggleRouteCard(rKey, ante, `${title} slot ${idx}`, item)}
             />
           );
         })}
@@ -2633,7 +2645,7 @@ export const JamlSearcher: React.FC<JamlSearcherProps> = ({
               {analyzed && (
                 <div className="flex-1 min-h-0 overflow-x-auto lg:overflow-x-hidden lg:overflow-y-auto p-2 flex lg:flex-col gap-1">
                   {analyzed.result.antes
-                    .filter((a) => a.ante >= 1)
+                    .filter((a) => a.ante >= 0)
                     .map((a) => {
                       const isSel = selectedAnte === a.ante && analyzerSubTab !== 'efficiency';
                       const anteSouls = soulsByAnte.get(a.ante) ?? [];
@@ -2707,7 +2719,7 @@ export const JamlSearcher: React.FC<JamlSearcherProps> = ({
                         {analyzed.deck} Deck · {analyzed.stake} Stake
                       </span>
                       <span className="text-[13px] text-[var(--j-text-muted)] tabular-nums">
-                        Antes 1–{analyzerMaxAnte}
+                        Antes 0–{analyzerMaxAnte}
                       </span>
                     </div>
 
@@ -2905,7 +2917,7 @@ export const JamlSearcher: React.FC<JamlSearcherProps> = ({
                                       toggleRouteCard(
                                         rKey,
                                         leg.ante,
-                                        `Soul Pack #${leg.packSlot + 1}`,
+                                        `Soul pack slot ${leg.packSlot}`,
                                         leg.item
                                       )
                                     }
@@ -2923,7 +2935,7 @@ export const JamlSearcher: React.FC<JamlSearcherProps> = ({
                                       {decodeJokerEnumName(leg.joker)}
                                     </button>
                                     <span className="text-[12px] text-[#d5b8ff] tabular-nums">
-                                      Ante {leg.ante} · Pack #{leg.packSlot + 1}
+                                      Ante {leg.ante} · pack slot {leg.packSlot}
                                       {decoded.edition ? ` · ${decoded.edition}` : ''}
                                     </span>
                                   </div>
@@ -2936,7 +2948,7 @@ export const JamlSearcher: React.FC<JamlSearcherProps> = ({
 
                       {/* Continuous Blueprint Ante Stack */}
                       {analyzed.result.antes
-                        .filter((a) => a.ante >= 1)
+                        .filter((a) => a.ante >= 0)
                         .map((anteRow) => {
                           const shopList =
                             analyzed.shopByAnte[anteRow.ante] ?? anteRow.shopItems;
@@ -3006,6 +3018,19 @@ export const JamlSearcher: React.FC<JamlSearcherProps> = ({
                                 </BalButton>
                               </div>
 
+                              {(loopHitsByAnte.get(anteRow.ante)?.length ?? 0) > 0 && (
+                                <div className="flex flex-wrap gap-1.5">
+                                  {loopHitsByAnte.get(anteRow.ante)!.map((label) => (
+                                    <span
+                                      key={label}
+                                      className="rounded-[5px] border border-[#2d8a64]/50 bg-[#14241f] px-2 py-0.5 text-[12px] text-[#7be0b4]"
+                                    >
+                                      {label}
+                                    </span>
+                                  ))}
+                                </div>
+                              )}
+
                               {/* Horizontal Wheel-Scrollable Shop Belt */}
                               <div className="rounded-[8px] border border-white/10 bg-[#173a2e]/55 px-2.5 py-2">
                                 <div className="mb-1 flex items-center justify-between px-1 text-[12px] text-[var(--j-text-muted)]">
@@ -3037,7 +3062,7 @@ export const JamlSearcher: React.FC<JamlSearcherProps> = ({
                                           toggleRouteCard(
                                             rKey,
                                             anteRow.ante,
-                                            `Shop #${idx + 1}`,
+                                            `Shop slot ${idx}`,
                                             item
                                           )
                                         }
@@ -3058,7 +3083,7 @@ export const JamlSearcher: React.FC<JamlSearcherProps> = ({
                                     >
                                       <BalPackSprite
                                         name={pkLabel}
-                                        slotNumber={pIdx + 1}
+                                        slotNumber={pIdx}
                                         width={48}
                                       />
                                       <div className="flex-1 min-w-0">
@@ -3075,7 +3100,7 @@ export const JamlSearcher: React.FC<JamlSearcherProps> = ({
                                                   toggleRouteCard(
                                                     rKey,
                                                     anteRow.ante,
-                                                    `Pack #${pIdx + 1} (${pkLabel})`,
+                                                    `Pack slot ${pIdx} card ${cIdx} (${pkLabel})`,
                                                     item
                                                   )
                                                 }
@@ -3106,7 +3131,7 @@ export const JamlSearcher: React.FC<JamlSearcherProps> = ({
                             <BalButton
                               tone="slate"
                               size="xs"
-                              disabled={selectedAnte <= 1}
+                              disabled={selectedAnte <= 0}
                               onClick={() => {
                                 playCardClick(0.95);
                                 setSelectedAnte((p) => Math.max(1, p - 1));
@@ -3192,7 +3217,7 @@ export const JamlSearcher: React.FC<JamlSearcherProps> = ({
                                     toggleRouteCard(
                                       rKey,
                                       currentAnteData.ante,
-                                      `Shop #${idx + 1}`,
+                                      `Shop slot ${idx}`,
                                       item
                                     )
                                   }
@@ -3216,7 +3241,7 @@ export const JamlSearcher: React.FC<JamlSearcherProps> = ({
                                       toggleRouteCard(
                                         rKey,
                                         currentAnteData.ante,
-                                        `Shop #${idx + 1}`,
+                                        `Shop slot ${idx}`,
                                         item
                                       )
                                     }
@@ -3244,13 +3269,13 @@ export const JamlSearcher: React.FC<JamlSearcherProps> = ({
                               >
                                 <BalPackSprite
                                   name={pkLabel}
-                                  slotNumber={pIdx + 1}
+                                  slotNumber={pIdx}
                                   width={54}
                                 />
                                 <div className="flex-1 min-w-0 flex flex-col gap-2">
                                   <div className="flex items-baseline justify-between gap-2">
                                     <span className="text-[15px] text-[var(--j-gold)]">
-                                      #{pIdx + 1} · {pkLabel}
+                                      slot {pIdx} · {pkLabel}
                                     </span>
                                     <span className="text-[12px] text-[var(--j-text-muted)] tabular-nums">
                                       {pack.items.length} cards
@@ -3269,7 +3294,7 @@ export const JamlSearcher: React.FC<JamlSearcherProps> = ({
                                             toggleRouteCard(
                                               rKey,
                                               currentAnteData.ante,
-                                              `Pack #${pIdx + 1} (${pkLabel})`,
+                                              `Pack slot ${pIdx} card ${cIdx} (${pkLabel})`,
                                               item
                                             )
                                           }
@@ -3296,7 +3321,7 @@ export const JamlSearcher: React.FC<JamlSearcherProps> = ({
                         <BalPanel title="Boss Blind Timeline" className="bg-[#182426]/90">
                           <div className="flex flex-wrap gap-3">
                             {analyzed.result.antes
-                              .filter((a) => a.ante >= 1)
+                              .filter((a) => a.ante >= 0)
                               .map((a) => (
                                 <button
                                   key={`snap-boss-${a.ante}`}
@@ -3324,7 +3349,7 @@ export const JamlSearcher: React.FC<JamlSearcherProps> = ({
                         <BalPanel title="Shop Voucher Timeline" className="bg-[#182426]/90">
                           <div className="flex flex-wrap gap-3">
                             {analyzed.result.antes
-                              .filter((a) => a.ante >= 1)
+                              .filter((a) => a.ante >= 0)
                               .map((a) => {
                                 const vName = decodeVoucherName(a.voucher);
                                 const vKey = VOUCHER_LABEL_TO_SIM_KEY[vName];

@@ -26,6 +26,7 @@ import {
   getJokerRarity,
 } from '../../lib/motelySprites';
 import { EvalCardEntry, evaluateFilterOnSeed } from '../../lib/jamlModel';
+import { isLoopLandmarkName } from '../../lib/seedLoopWatch';
 import { playCardClick } from '../../lib/balatroSfx';
 
 export interface JamlSeedMapProps {
@@ -81,7 +82,7 @@ export const JamlSeedMap: React.FC<JamlSeedMapProps> = ({
     }
 
     return result.antes
-      .filter((a) => a.ante >= 1)
+      .filter((a) => a.ante >= 0)
       .map((a) => {
         const shopList = shopByAnte[a.ante] ?? a.shopItems;
         const shopEntries = shopList.map((it, idx) => {
@@ -105,7 +106,7 @@ export const JamlSeedMap: React.FC<JamlSeedMapProps> = ({
           slot: pIdx,
         }));
 
-        const packEntries: (EvalCardEntry & { item: MotelyItem })[] = [];
+        const packEntries: (EvalCardEntry & { item: MotelyItem; cardIndex: number })[] = [];
         a.packs.forEach((pk, pIdx) => {
           const pkName = decodePackName(pk.pack);
           const pkLower = pkName.toLowerCase();
@@ -123,6 +124,7 @@ export const JamlSeedMap: React.FC<JamlSeedMapProps> = ({
               category: dec.category,
               rarity: dec.category === 'Joker' ? getJokerRarity(dec.rawName) : null,
               slot: pIdx,
+              cardIndex: cIdx,
               sourceKind,
               item: it,
             });
@@ -160,8 +162,12 @@ export const JamlSeedMap: React.FC<JamlSeedMapProps> = ({
 
         const soulEntries = soulsByAnte.get(a.ante) ?? [];
 
-        // Preview the first 4 shop slots inline in the compact map row
-        const previewShop = shopEntries.slice(0, 4);
+        const deepShop = shopEntries.filter(
+          (entry) => entry.idx >= 8 && isLoopLandmarkName(entry.name)
+        );
+        const packLandmarks = packEntries.filter(
+          (entry) => entry.name !== 'The Soul' && isLoopLandmarkName(entry.name)
+        );
 
         return {
           ante: a.ante,
@@ -175,7 +181,8 @@ export const JamlSeedMap: React.FC<JamlSeedMapProps> = ({
           packEntries,
           soulEntries,
           pullEntries,
-          previewShop,
+          deepShop,
+          packLandmarks,
         };
       });
   }, [result, shopByAnte]);
@@ -214,6 +221,7 @@ export const JamlSeedMap: React.FC<JamlSeedMapProps> = ({
     [evaluation.matchesByAnte]
   );
 
+  const minLoadedAnte = anteDescriptors[0]?.ante ?? 0;
   const maxLoadedAnte = anteDescriptors[anteDescriptors.length - 1]?.ante ?? 8;
 
   return (
@@ -236,7 +244,9 @@ export const JamlSeedMap: React.FC<JamlSeedMapProps> = ({
             <div className="text-[16px] font-bold tabular-nums text-[#7be0b4]">
               {evaluation.totalMust > 0
                 ? `${evaluation.matchedMust}/${evaluation.totalMust}`
-                : 'No Filter'}
+                : activeFilter
+                ? '0'
+                : '—'}
             </div>
           </div>
           <div className="rounded-[6px] border border-[#162022] bg-[#182426]/90 px-2 py-1.5">
@@ -265,7 +275,7 @@ export const JamlSeedMap: React.FC<JamlSeedMapProps> = ({
               setMapMode('all');
             }}
           >
-            All (1–{maxLoadedAnte})
+            All ({minLoadedAnte}–{maxLoadedAnte})
           </BalButton>
           <BalButton
             tone={mapMode === 'matches' ? 'green' : 'slate'}
@@ -298,10 +308,10 @@ export const JamlSeedMap: React.FC<JamlSeedMapProps> = ({
         </div>
       </BalPanel>
 
-      {/* Vertical Topological Ante 1 -> Ante 8 Route Spine */}
+      {/* Ante spine, including ante 0 and every loaded ante through maxAnte */}
       {visibleAntes.length === 0 ? (
         <BalPanel className="text-center py-6 text-[14px] text-[#b7c7ca]">
-          No Antes match this map filter. Switch back to <strong>All (1–{maxLoadedAnte})</strong> to view the full run roadmap.
+          No Antes match this map filter. Switch back to <strong>All ({minLoadedAnte}–{maxLoadedAnte})</strong> to view the full run roadmap.
         </BalPanel>
       ) : (
         <div className="relative flex flex-col gap-2.5 pl-4 sm:pl-5">
@@ -457,11 +467,14 @@ export const JamlSeedMap: React.FC<JamlSeedMapProps> = ({
                     </div>
                   )}
 
-                  {/* Opening Shop Belt */}
+                  {/* Opening shop (slots 0–7) plus deep loop hits and pack hits */}
                   {node.shopEntries.length > 0 && (
                     <div className="pt-1.5 border-t border-white/10">
                       <div className="mb-1 flex items-center justify-between text-[12px] text-[#b7c7ca]">
-                        <span>Shop Queue (#1–#{Math.min(8, node.shopEntries.length)})</span>
+                        <span>
+                          Shop slots 0–{Math.min(7, node.shopEntries.length - 1)}
+                          {node.shopEntries.length > 8 ? ` · ${node.shopEntries.length} loaded` : ''}
+                        </span>
                         <span>{node.packCount} booster packs</span>
                       </div>
                       <BalShopBelt showStepButtons={false}>
@@ -481,6 +494,62 @@ export const JamlSeedMap: React.FC<JamlSeedMapProps> = ({
                           );
                         })}
                       </BalShopBelt>
+                    </div>
+                  )}
+
+                  {node.deepShop.length > 0 && (
+                    <div className="pt-1.5 border-t border-white/10">
+                      <div className="mb-1 text-[12px] text-[#7be0b4]">Deep shop</div>
+                      <BalShopBelt showStepButtons={false}>
+                        {node.deepShop.map((entry) => {
+                          const rKey = `A${node.ante}-shop-${entry.idx}`;
+                          return (
+                            <BalCard
+                              key={rKey}
+                              item={entry.item}
+                              index={entry.idx}
+                              width={54}
+                              selected={routeKeySet.has(rKey)}
+                              onClick={() =>
+                                onToggleRouteCard(rKey, node.ante, entry.location, entry.item)
+                              }
+                            />
+                          );
+                        })}
+                      </BalShopBelt>
+                    </div>
+                  )}
+
+                  {node.packLandmarks.length > 0 && (
+                    <div className="pt-1.5 border-t border-white/10">
+                      <div className="mb-1 text-[12px] text-[#f5b841]">Pack hits</div>
+                      <div className="flex flex-wrap gap-2">
+                        {node.packLandmarks.map((entry) => {
+                          const rKey = `A${node.ante}-pack-${entry.slot}-${entry.cardIndex}`;
+                          return (
+                            <div key={rKey} className="flex items-center gap-2 min-w-0">
+                              <BalCard
+                                item={entry.item}
+                                index={entry.cardIndex}
+                                width={48}
+                                showLabel={false}
+                                selected={routeKeySet.has(rKey)}
+                                onClick={() =>
+                                  onToggleRouteCard(rKey, node.ante, entry.location, entry.item)
+                                }
+                              />
+                              <div className="min-w-0">
+                                <div className="text-[13px] font-semibold text-white truncate">
+                                  {entry.name}
+                                </div>
+                                <div className="text-[11px] text-[#f5b841] truncate">
+                                  {entry.location}
+                                </div>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
                     </div>
                   )}
                 </div>

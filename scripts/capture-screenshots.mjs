@@ -20,12 +20,17 @@ const run = async () => {
     { waitUntil: 'networkidle' }
   );
   await page.waitForTimeout(12000);
-  const ante10 = page.getByRole('button', { name: /A10\b/ }).first();
-  await assertVisible(page, ante10, 'Ante 10 rail button');
-  await ante10.click();
-  await page.waitForTimeout(400);
-  const landmark = page.getByText(/Diet Cola|Negative Tag|Oops/i).first();
-  await assertVisible(page, landmark, 'loop landmark chip');
+  await assertVisible(page, page.getByText(/YAML should hits/i).first(), 'YAML should strip');
+  await assertVisible(page, page.getByText(/Perkeo/i).first(), 'Perkeo name');
+  await assertVisible(page, page.getByText(/pack slot 5 card 0/i).first(), 'Diet Cola pack slot');
+  const mapTab = page.getByRole('button', { name: /JAML Map/i });
+  await assertVisible(page, mapTab, 'JAML Map tab');
+  await mapTab.click();
+  const buffoon = page.getByText('Pack slot 5 card 0 (Buffoon Pack)', { exact: true });
+  await assertVisible(page, buffoon, 'Ante 8 Buffoon Diet Cola');
+  await buffoon.scrollIntoViewIfNeeded();
+  await assertVisible(page, page.getByText(/Shop slots 0–/i).first(), '0-based shop label');
+  await assertVisible(page, page.getByText('Deep shop').first(), 'deep shop row');
   await page.screenshot({ path: path.join(outDir, 'seed-map-past-ante-8.png'), fullPage: false });
 
   const seeds = 'EFPEEOX5,ALEEB,2K9H9HN';
@@ -56,7 +61,11 @@ const run = async () => {
   await assertVisible(page, autoBuild, 'Auto-Build');
   await autoBuild.click();
   await page.waitForTimeout(600);
-  await assertVisible(page, page.getByText(/Diet Cola|Ankh|Negative Tag/i).first(), 'auto-build pick');
+  const colaPick = page.getByText('Pack slot 5 card 0 (Buffoon Pack)', { exact: true });
+  await assertVisible(page, colaPick, 'auto-build Diet Cola pack');
+  await assertVisible(page, page.getByText(/Soul pack slot 1/i).first(), 'auto-build Perkeo soul');
+  await assertVisible(page, page.getByText(/Big blind tag/i).first(), 'auto-build Negative Tag');
+  await colaPick.scrollIntoViewIfNeeded();
   await page.screenshot({ path: path.join(outDir, 'auto-build-guide.png'), fullPage: false });
 
   await browser.close();
