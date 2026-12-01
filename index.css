@@ -1,0 +1,343 @@
+@import "jaml-ui/styles.css";
+@import "tailwindcss";
+@import "jaml-ui/tailwind.css";
+
+@theme {
+  --color-bal-red: #fe5f55;
+  --color-bal-blue: #009dff;
+  --color-bal-green: #4bc292;
+  --color-bal-orange: #ff9800;
+  --color-bal-gold: #f5b841;
+  --color-bal-purple: #9e74ce;
+  --color-bal-dark-grey: #36494d;
+  --color-bal-darkest: #182426;
+}
+
+/* Unlock desktop width & harmonize Base UI portal stacking with OS windows */
+:root {
+  --j-app-w: 100%;
+  --j-z-backdrop: 5000;
+  --j-z-dialog: 5010;
+  --j-z-popover: 5050;
+}
+
+@layer base {
+  body {
+    font-family: var(--j-font-jimbo, 'm6x11plus', monospace);
+    font-weight: 400;
+    font-smooth: never;
+    -webkit-font-smoothing: none;
+    background: var(--j-background, #182426);
+    color: var(--j-text, #ffffff);
+    overflow: hidden;
+  }
+}
+
+/* ============================================================================
+ * Unlayered jaml-ui ergonomic & pixel-font anti-clipping refinements
+ * (Cleanly wins over @layer jaml.components without !important per AGENTS.md)
+ * ============================================================================ */
+
+.j-field__label:empty {
+  display: none;
+}
+
+/* Fix pixel-font glyph clipping caused by text-box: trim-both cap alphabetic + line-height: 1 */
+.j-button__face {
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 14px 7px;
+  line-height: 1.2;
+  text-box: normal;
+  min-width: 0;
+}
+
+.j-button[data-size='xs'] .j-button__face {
+  padding: 4px 10px 5px;
+  font-size: 14px;
+  line-height: 1.2;
+}
+
+.j-button[data-size='sm'] .j-button__face {
+  padding: 5px 12px 6px;
+  font-size: 16px;
+  line-height: 1.2;
+}
+
+.j-button[data-size='md'] .j-button__face {
+  padding: 7px 15px 8px;
+  font-size: 18px;
+  line-height: 1.2;
+}
+
+.j-button[data-size='lg'] .j-button__face {
+  padding: 9px 20px 10px;
+  font-size: 22px;
+  line-height: 1.2;
+}
+
+/* Authentic Balatro button darken feedback per jaml-ui AGENTS.md */
+@media (hover: hover) {
+  .j-button:not([data-disabled]):hover .j-button__face {
+    background: var(--j-tone);
+    filter: brightness(0.88);
+  }
+}
+
+.j-button:not([data-disabled]):active .j-button__face,
+.j-button:not([data-disabled])[data-pressed] .j-button__face {
+  background: var(--j-tone);
+  filter: brightness(0.75);
+  transform: translateY(var(--j-depth-press));
+  box-shadow: none;
+}
+
+/* Prevent panel & dialog titles from slicing pixel ascenders/descenders */
+.j-panel__title,
+.j-dialog__title {
+  line-height: 1.22;
+  text-box: normal;
+}
+
+/* Select trigger & value truncation safety in narrow rails */
+.j-select {
+  min-width: 0;
+  width: 100%;
+}
+
+.j-select__trigger {
+  min-width: 0;
+  width: 100%;
+  min-height: 38px;
+  padding: 6px 10px;
+  gap: 6px;
+  font-size: 15px;
+  line-height: 1.25;
+}
+
+.j-select__value {
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: 1.25;
+}
+
+.j-select__icon {
+  flex-shrink: 0;
+  line-height: 1;
+}
+
+.j-select__item {
+  padding: 8px 10px;
+  line-height: 1.25;
+}
+
+.j-select__text {
+  min-width: 0;
+  line-height: 1.25;
+}
+
+/* Input & Field breathing room */
+.j-field {
+  min-width: 0;
+}
+
+.j-field__label {
+  line-height: 1.2;
+}
+
+.j-input {
+  min-height: 38px;
+  padding: 6px 10px;
+  font-size: 15px;
+  line-height: 1.25;
+}
+
+/* Cycle full-width & anti-overflow */
+.j-cycle {
+  width: 100%;
+  min-width: 0;
+  justify-items: stretch;
+}
+
+.j-cycle__label {
+  text-align: center;
+  line-height: 1.2;
+}
+
+.j-cycle__row {
+  width: 100%;
+  min-width: 0;
+  grid-template-columns: 32px minmax(0, 1fr) 32px;
+}
+
+.j-cycle__value {
+  min-width: 0;
+  padding: 6px 8px;
+  line-height: 1.25;
+  text-align: center;
+}
+
+/* Badge & Tooltip line-height safety */
+.j-badge {
+  line-height: 1.2;
+  padding: 3px 8px;
+}
+
+.j-tooltip {
+  max-width: 310px;
+  line-height: 1.25;
+  padding: 7px 11px;
+}
+
+.j-dialog {
+  width: min(560px, calc(100vw - 32px));
+}
+
+.j-button[data-bal-tone='gold'] {
+  --j-tone: var(--j-gold);
+  --j-tone-deep: oklch(62% 0.13 84);
+  --j-button-text: oklch(20% 0.02 200);
+}
+
+.j-button[data-bal-tone='slate'] {
+  --j-tone: oklch(46% 0.024 214);
+  --j-tone-deep: oklch(34% 0.022 214);
+}
+
+.j-panel[data-felt='true'] {
+  background: color-mix(in oklch, oklch(31% 0.075 162) 88%, transparent);
+  border-color: color-mix(in oklch, var(--j-green) 55%, var(--j-border));
+}
+
+/* Compact top-bar tabs variant */
+.j-tabs--compact .j-tabs__list {
+  padding-top: 13px;
+  gap: 6px;
+  flex-wrap: nowrap;
+}
+
+.j-tabs--compact .j-tabs__indicator {
+  height: 11px;
+}
+
+.j-tabs--compact .j-tabs__arrow {
+  width: 12px;
+  height: 8px;
+}
+
+/* Horizontal Balatro Shop Belt (wheel + pointer drag) */
+.bal-shop-belt {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(185, 194, 210, 0.35) rgba(0, 0, 0, 0.2);
+}
+
+.bal-shop-belt::-webkit-scrollbar {
+  height: 6px;
+}
+
+.bal-shop-belt::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 999px;
+}
+
+.bal-shop-belt::-webkit-scrollbar-thumb {
+  background: rgba(185, 194, 210, 0.35);
+  border-radius: 999px;
+}
+
+@layer utilities {
+  .crt {
+    position: relative;
+  }
+
+  .crt::after {
+    content: " ";
+    display: block;
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.14) 50%),
+      linear-gradient(90deg, rgba(255, 0, 0, 0.03), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.03));
+    z-index: 9999;
+    background-size: 100% 3px, 3px 100%;
+    pointer-events: none;
+    opacity: 0.45;
+  }
+
+  .balatro-bg {
+    background: radial-gradient(circle at center, #3a5055 0%, #182426 100%);
+  }
+
+  .balatro-panel {
+    background: var(--j-surface, #36494d);
+    border-top: 2px solid var(--j-border, #b9c2d2);
+    border-left: 2px solid var(--j-border, #b9c2d2);
+    border-right: 2px solid var(--j-border, #b9c2d2);
+    border-bottom: 2px solid var(--j-border-south, #6f7987);
+    border-radius: 6px;
+    box-shadow: 0 3px 0 rgba(0, 0, 0, 0.55);
+  }
+
+  /* Balatro card edition overlays */
+  .bal-edition-foil::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 4px;
+    background: linear-gradient(
+      125deg,
+      rgba(160, 220, 255, 0) 20%,
+      rgba(160, 225, 255, 0.55) 50%,
+      rgba(255, 255, 255, 0) 80%
+    );
+    mix-blend-mode: color-dodge;
+    pointer-events: none;
+  }
+
+  .bal-edition-holo::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 4px;
+    background: linear-gradient(
+      130deg,
+      rgba(254, 95, 85, 0.35),
+      rgba(0, 157, 255, 0.4),
+      rgba(158, 116, 206, 0.45)
+    );
+    mix-blend-mode: screen;
+    pointer-events: none;
+  }
+
+  .bal-edition-poly::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 4px;
+    background: linear-gradient(
+      120deg,
+      #fe5f5580,
+      #f5b84180,
+      #4bc29280,
+      #009dff80,
+      #9e74ce80
+    );
+    mix-blend-mode: color-dodge;
+    pointer-events: none;
+  }
+
+  .bal-edition-neg {
+    filter: invert(0.92) hue-rotate(180deg) contrast(1.15);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bal-card-3d {
+    transform: none !important;
+    transition: none !important;
+  }
+}
