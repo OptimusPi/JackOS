@@ -19,7 +19,7 @@ interface DraggableWindowProps {
 }
 
 const MOBILE_BREAKPOINT = 768;
-const DOCK_RESERVE_PX = 96;
+const DOCK_RESERVE_PX = 152;
 const EDGE_MARGIN_PX = 8;
 
 function clampWindowGeometry(
@@ -145,7 +145,7 @@ export const DraggableWindow: React.FC<DraggableWindowProps> = ({
         const nextX = e.clientX - dragStartPos.current.x;
         const nextY = e.clientY - dragStartPos.current.y;
         const maxX = Math.max(EDGE_MARGIN_PX, vw - size.width - EDGE_MARGIN_PX);
-        const maxY = Math.max(EDGE_MARGIN_PX, vh - 80);
+        const maxY = Math.max(EDGE_MARGIN_PX, vh - DOCK_RESERVE_PX);
         setPos({
           x: Math.min(Math.max(EDGE_MARGIN_PX, nextX), maxX),
           y: Math.min(Math.max(EDGE_MARGIN_PX, nextY), maxY),
@@ -153,7 +153,7 @@ export const DraggableWindow: React.FC<DraggableWindowProps> = ({
       }
       if (isResizing) {
         const maxW = Math.max(280, vw - pos.x - EDGE_MARGIN_PX);
-        const maxH = Math.max(220, vh - pos.y - EDGE_MARGIN_PX);
+        const maxH = Math.max(220, vh - pos.y - DOCK_RESERVE_PX);
         setSize({
           width: Math.min(maxW, Math.max(280, resizeStart.current.width + (e.clientX - resizeStart.current.x))),
           height: Math.min(maxH, Math.max(220, resizeStart.current.height + (e.clientY - resizeStart.current.y))),
@@ -191,16 +191,18 @@ export const DraggableWindow: React.FC<DraggableWindowProps> = ({
               width: size.width,
               height: size.height,
               maxWidth: 'calc(100vw - 16px)',
-              maxHeight: 'calc(100dvh - 88px)',
+              maxHeight: 'calc(100dvh - 152px)',
               zIndex,
             }
           : { zIndex }
       }
       className={`absolute flex flex-col rounded-[10px] border-[3px] ${
-        isActive ? 'border-[#b9c2d2] border-b-[#6f7987]' : 'border-[#5a6c70] border-b-[#3b4a4d]'
-      } bg-[#223033] shadow-[0_8px_0_rgba(0,0,0,0.55),0_16px_32px_rgba(0,0,0,0.55)] overflow-hidden ${
+        isActive
+          ? 'border-[#b9c2d2] border-b-[#6f7987] shadow-[0_8px_0_rgba(0,0,0,0.55),0_18px_36px_rgba(0,0,0,0.5),0_0_0_1px_rgba(245,184,65,0.12)]'
+          : 'border-[#5a6c70] border-b-[#3b4a4d] shadow-[0_7px_0_rgba(0,0,0,0.5),0_14px_28px_rgba(0,0,0,0.42)]'
+      } bg-[#223033] overflow-hidden ${
         isMaximized ? 'inset-0 rounded-none m-0 h-full w-full' : ''
-      } transition-[border-color] duration-100 touch-none`}
+      } transition-[border-color,box-shadow] duration-150 touch-none`}
       onPointerDown={() => {
         if (onFocus) onFocus();
       }}
@@ -209,13 +211,15 @@ export const DraggableWindow: React.FC<DraggableWindowProps> = ({
       <div
         onDoubleClick={toggleMaximize}
         onPointerDown={handleHeaderPointerDown}
-        className={`px-3 py-1.5 flex items-center justify-between gap-2 select-none touch-none border-b-2 border-[#162022] ${
-          isActive ? 'bg-[#36494d]' : 'bg-[#28383b]'
+        className={`px-3 py-1.5 flex items-center justify-between gap-2 select-none touch-none border-b-2 border-[#162022] shadow-[inset_0_1px_0_rgba(255,255,255,0.16),inset_0_-1px_0_rgba(0,0,0,0.25)] ${
+          isActive
+            ? 'bg-[linear-gradient(180deg,#486064_0%,#34494d_100%)]'
+            : 'bg-[linear-gradient(180deg,#2f4145_0%,#223134_100%)]'
         } ${!isMaximized ? 'cursor-grab active:cursor-grabbing' : ''}`}
       >
         <div className="flex items-center gap-2 min-w-0 text-white pointer-events-none uppercase tracking-wider text-[15px] sm:text-[16px]">
           {Icon && (
-            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-[4px] bg-[#fe5f55] border-b-2 border-[#b8352e] text-white">
+            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-[4px] bg-[#fe5f55] border-b-2 border-[#b8352e] text-white shadow-[0_1px_2px_rgba(0,0,0,0.35)]">
               <Icon size={12} />
             </span>
           )}
@@ -227,7 +231,7 @@ export const DraggableWindow: React.FC<DraggableWindowProps> = ({
             type="button"
             onClick={toggleMaximize}
             aria-label="Toggle maximize window"
-            className="flex h-7 w-7 sm:h-6 sm:w-6 items-center justify-center rounded-[5px] bg-[#009dff] border-b-2 border-[#0068b8] text-white hover:brightness-90 active:translate-y-[1px] cursor-pointer"
+            className="flex h-7 w-7 sm:h-6 sm:w-6 items-center justify-center rounded-[5px] bg-[#009dff] border-b-2 border-[#0068b8] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_1px_0_rgba(0,0,0,0.3)] hover:brightness-110 active:translate-y-[1px] active:border-b-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#f5b841]"
           >
             {isMaximized ? <Minus size={12} /> : <Square size={10} />}
           </button>
@@ -239,7 +243,7 @@ export const DraggableWindow: React.FC<DraggableWindowProps> = ({
             }}
             onPointerDown={(e) => e.stopPropagation()}
             aria-label="Close window"
-            className="flex h-7 w-7 sm:h-6 sm:w-6 items-center justify-center rounded-[5px] bg-[#fe5f55] border-b-2 border-[#b8352e] text-white hover:brightness-90 active:translate-y-[1px] cursor-pointer"
+            className="flex h-7 w-7 sm:h-6 sm:w-6 items-center justify-center rounded-[5px] bg-[#fe5f55] border-b-2 border-[#b8352e] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_1px_0_rgba(0,0,0,0.3)] hover:brightness-110 active:translate-y-[1px] active:border-b-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#f5b841]"
           >
             <X size={13} strokeWidth={2.8} />
           </button>
@@ -249,7 +253,7 @@ export const DraggableWindow: React.FC<DraggableWindowProps> = ({
       {/* Window Content */}
       <div className="flex-1 min-h-0 overflow-hidden relative bg-[#182426]">
         {children}
-        {!isActive && <div className="absolute inset-0 bg-transparent" />}
+        {!isActive && <div className="absolute inset-0 bg-black/[0.03] pointer-events-none" />}
       </div>
 
       {/* Resize Handle */}

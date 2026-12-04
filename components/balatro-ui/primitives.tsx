@@ -395,11 +395,14 @@ export const BalInput: React.FC<BalInputProps> = ({
 export interface BalTextAreaProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
   label?: string;
   error?: string | null;
+  /** Kept for parity with BalInput; the textarea always uses the code font. */
+  mono?: boolean;
 }
 
 export const BalTextArea: React.FC<BalTextAreaProps> = ({
   label,
   error,
+  mono = true,
   className = '',
   ...rest
 }) => {
@@ -416,7 +419,9 @@ export const BalTextArea: React.FC<BalTextAreaProps> = ({
       )}
       <textarea
         id={id}
-        className={`w-full rounded-[6px] border-[3px] bg-[var(--j-surface-inset)] px-2.5 py-2 font-mono text-[13px] text-[var(--j-text)] placeholder:text-[var(--j-text-muted)]/60 focus:outline-none ${
+        className={`w-full rounded-[6px] border-[3px] bg-[var(--j-surface-inset)] px-2.5 py-2 text-[13px] text-[var(--j-text)] placeholder:text-[var(--j-text-muted)]/60 focus:outline-none ${
+          mono ? 'font-mono' : ''
+        } ${
           error
             ? 'border-[var(--j-red)]'
             : 'border-[var(--j-border)] focus:border-[var(--j-focus)]'

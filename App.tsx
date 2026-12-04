@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
 */
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { MousePointer2, PenLine, Play, Mail, Presentation, Folder, Loader2, FileText, Image as ImageIcon, Gamepad2, Eraser, RotateCcw } from 'lucide-react';
 import { AppId, DesktopItem, Stroke, Email } from './types';
 import { HomeScreen } from './components/apps/HomeScreen';
@@ -169,7 +169,7 @@ function getResponsiveWindowBounds(
     else if (appId === 'wee-joker') { targetW = 460; targetH = 680; }
 
     const maxW = Math.max(280, vw - 16);
-    const maxH = Math.max(260, vh - 104);
+    const maxH = Math.max(260, vh - 160);
     const width = isMobile ? maxW : Math.min(targetW, maxW);
     const height = isMobile ? maxH : Math.min(targetH, maxH);
 
@@ -206,7 +206,13 @@ export const App: React.FC = () => {
     const [isProcessing, setIsProcessing] = useState(false);
     const [toast, setToast] = useState<{ title?: string; message: React.ReactNode } | null>(null);
     const [wallpaperUrl, setWallpaperUrl] = useState<string | null>(null);
+    const [clockNow, setClockNow] = useState(() => new Date());
     const timeoutRef = useRef<number | null>(null);
+
+    useEffect(() => {
+        const id = window.setInterval(() => setClockNow(new Date()), 30_000);
+        return () => window.clearInterval(id);
+    }, []);
 
     const showToast = (message: React.ReactNode, title?: string, autoDismiss: boolean = true) => {
         if (timeoutRef.current) {
@@ -532,9 +538,8 @@ Body: ${emailToSummarize.body}`);
         }
     };
 
-    // Reduced padding for buttons (p-5 -> p-4)
-    const buttonBaseClasses = "relative overflow-hidden p-4 rounded-full transition-all duration-300 border-t border-white/5 shadow-[0_2px_6px_-2px_rgba(0,0,0,0.3),inset_0_1px_1px_rgba(255,255,255,0.1),inset_0_-1px_2px_rgba(0,0,0,0.1)] active:scale-95";
-    const glossOverlay = <div className="absolute inset-0 bg-[radial-gradient(at_top_left,_rgba(255,255,255,0.15)_0%,_transparent_60%)] pointer-events-none" />;
+    const buttonBaseClasses = "relative overflow-hidden p-3.5 rounded-full transition-all duration-200 active:translate-y-[1px] active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-[#f5b841] focus-visible:outline-offset-2";
+    const glossOverlay = <div className="absolute inset-0 bg-[radial-gradient(at_top_left,_rgba(255,255,255,0.22)_0%,_transparent_58%)] pointer-events-none" />;
 
     // Reduced icon size (34 -> 28)
     const ICON_SIZE = 28;
@@ -567,42 +572,69 @@ Body: ${emailToSummarize.body}`);
             </div>
         ) : (
         <div 
-            className="h-full w-full bg-black text-os-text font-sans overflow-hidden relative" 
+            className="h-full w-full bg-[#182426] text-white font-sans overflow-hidden relative" 
             onPointerDownCapture={handleGlobalPointerDown}
         >
-            {/* Floating Control Capsule */}
-            <div id="control-bar" className="fixed bottom-12 left-1/2 -translate-x-1/2 flex flex-row items-center justify-center p-3 balatro-panel z-[3000] drop-shadow-2xl">
-                
-                <div className="flex items-center gap-3">
-                    <button onClick={() => setInkMode(false)} className={`${buttonBaseClasses} border-2 ${!inkMode ? 'bg-[#0093ff] border-[#b9c2d2] text-white' : 'bg-[#3a5055] border-[#b9c2d2] text-zinc-400 hover:text-zinc-200'}`} title="Cursor Mode">
+            {/* Floating Control Dock */}
+            <div
+                id="control-bar"
+                className="fixed bottom-14 sm:bottom-11 left-1/2 -translate-x-1/2 flex flex-row items-center justify-center gap-0 px-3 py-2.5 balatro-dock z-[3000]"
+            >
+                <div className="flex items-center gap-2.5">
+                    <button
+                        onClick={() => setInkMode(false)}
+                        className={`${buttonBaseClasses} border-2 ${!inkMode ? 'bg-[#0093ff] border-[#d9e0ea] text-white shadow-[0_3px_0_#0068b8]' : 'bg-[#36494d] border-[#8fa0a5] text-[#d4dde0] hover:text-white hover:brightness-110'}`}
+                        title="Cursor Mode"
+                        aria-label="Cursor Mode"
+                    >
                         {glossOverlay}
-                        <MousePointer2 size={ICON_SIZE} className="relative z-10 drop-shadow-[0_1px_2px_rgba(0,0,0,0.15)]" />
+                        <MousePointer2 size={ICON_SIZE} className="relative z-10 drop-shadow-[0_1px_2px_rgba(0,0,0,0.2)]" />
                     </button>
                     
-                    <button onClick={() => setInkMode(true)} className={`${buttonBaseClasses} border-2 ${inkMode ? 'bg-[#ff4c40] border-[#b9c2d2] text-white' : 'bg-[#3a5055] border-[#b9c2d2] text-zinc-400 hover:text-zinc-200'}`} title="Ink Mode">
+                    <button
+                        onClick={() => setInkMode(true)}
+                        className={`${buttonBaseClasses} border-2 ${inkMode ? 'bg-[#ff4c40] border-[#d9e0ea] text-white shadow-[0_3px_0_#b8352e]' : 'bg-[#36494d] border-[#8fa0a5] text-[#d4dde0] hover:text-white hover:brightness-110'}`}
+                        title="Ink Mode"
+                        aria-label="Ink Mode"
+                    >
                         {glossOverlay}
-                        <PenLine size={ICON_SIZE} className="relative z-10 drop-shadow-[0_1px_2px_rgba(0,0,0,0.15)]" />
+                        <PenLine size={ICON_SIZE} className="relative z-10 drop-shadow-[0_1px_2px_rgba(0,0,0,0.2)]" />
                     </button>
 
                     {wallpaperUrl && (
-                        <button onClick={() => setWallpaperUrl(null)} className={`${buttonBaseClasses} border-2 bg-[#3a5055] border-[#b9c2d2] text-[#f5b841] hover:text-white`} title="Reset Wallpaper to Balatro Shader">
+                        <button
+                            onClick={() => setWallpaperUrl(null)}
+                            className={`${buttonBaseClasses} border-2 bg-[#36494d] border-[#8fa0a5] text-[#f5b841] hover:text-white hover:brightness-110`}
+                            title="Reset Wallpaper to Balatro Shader"
+                            aria-label="Reset Wallpaper"
+                        >
                             {glossOverlay}
-                            <RotateCcw size={ICON_SIZE} className="relative z-10 drop-shadow-[0_1px_2px_rgba(0,0,0,0.15)]" />
+                            <RotateCcw size={ICON_SIZE} className="relative z-10 drop-shadow-[0_1px_2px_rgba(0,0,0,0.2)]" />
                         </button>
                     )}
                 </div>
                 
-                {/* Vertical Separator - Shorter (h-12 -> h-8), tighter margin (mx-5 -> mx-3) */}
-                <div className={`h-8 w-px bg-white/20 transition-all duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${inkMode ? 'mx-3 opacity-100' : 'mx-0 w-0 opacity-0'}`} />
+                <div className={`h-9 w-px bg-white/20 transition-all duration-400 ease-out ${inkMode ? 'mx-3 opacity-100' : 'mx-0 w-0 opacity-0'}`} />
 
-                {/* Ink Action Buttons - Tighter gap */}
-                <div className={`flex items-center gap-3 transition-all duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] overflow-hidden ${inkMode ? 'max-w-[200px] opacity-100' : 'max-w-0 opacity-0'}`}>
-                     <button onClick={executeInkAction} disabled={isProcessing || strokes.length === 0} className={`${buttonBaseClasses} ${isProcessing ? 'bg-zinc-700 cursor-wait' : strokes.length > 0 ? 'bg-gradient-to-br from-green-500 to-green-700 text-white' : 'bg-gradient-to-br from-zinc-700 to-zinc-800 text-zinc-600'}`} title="Execute Ink Action">
+                <div className={`flex items-center gap-2.5 transition-all duration-400 ease-out overflow-hidden ${inkMode ? 'max-w-[220px] opacity-100' : 'max-w-0 opacity-0'}`}>
+                     <button
+                        onClick={executeInkAction}
+                        disabled={isProcessing || strokes.length === 0}
+                        className={`${buttonBaseClasses} border-2 ${isProcessing ? 'bg-[#4f6367] border-[#8fa0a5] text-white cursor-wait' : strokes.length > 0 ? 'bg-[#4bc292] border-[#d9e0ea] text-white shadow-[0_3px_0_#2b825f]' : 'bg-[#36494d] border-[#8fa0a5] text-[#7f9195] cursor-not-allowed opacity-70'}`}
+                        title="Execute Ink Action"
+                        aria-label="Execute Ink Action"
+                    >
                         {glossOverlay}
                         {isProcessing ? <Loader2 size={ICON_SIZE} className="animate-spin relative z-10" /> : <Play size={ICON_SIZE} fill="currentColor" className={`relative z-10 drop-shadow-[0_1px_2px_rgba(0,0,0,0.15)] ${strokes.length > 0 ? "ml-0.5" : ""}`} />}
                     </button>
                     
-                    <button onClick={() => setStrokes([])} disabled={strokes.length === 0} className={`${buttonBaseClasses} ${strokes.length > 0 ? 'bg-gradient-to-br from-zinc-700 to-zinc-800 text-zinc-400 hover:text-red-400' : 'bg-gradient-to-br from-zinc-800 to-zinc-900 text-zinc-700 cursor-not-allowed opacity-50'}`} title="Clear Ink">
+                    <button
+                        onClick={() => setStrokes([])}
+                        disabled={strokes.length === 0}
+                        className={`${buttonBaseClasses} border-2 ${strokes.length > 0 ? 'bg-[#36494d] border-[#8fa0a5] text-[#f5b841] hover:text-[#fe5f55] hover:brightness-110' : 'bg-[#36494d] border-[#8fa0a5] text-[#7f9195] cursor-not-allowed opacity-60'}`}
+                        title="Clear Ink"
+                        aria-label="Clear Ink"
+                    >
                         {glossOverlay}
                         <Eraser size={ICON_SIZE} className="relative z-10 drop-shadow-[0_1px_2px_rgba(0,0,0,0.15)]" />
                     </button>
@@ -611,7 +643,7 @@ Body: ${emailToSummarize.body}`);
 
             {/* Desktop Area with Dynamic Background */}
             <div 
-                className="h-full w-full relative overflow-hidden bg-zinc-900 transition-all duration-1000 ease-in-out crt"
+                className="h-full w-full relative overflow-hidden bg-[#182426] transition-all duration-1000 ease-in-out crt"
             >
                 <BalatroBackdrop preset="menu" />
                 {wallpaperUrl && (
@@ -622,10 +654,33 @@ Body: ${emailToSummarize.body}`);
                         className="pointer-events-none absolute inset-0 z-[1] h-full w-full object-cover"
                     />
                 )}
+                <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[1] desktop-vignette" />
+
+                <div className="pointer-events-none absolute top-4 left-4 z-[3] flex items-center gap-2 rounded-[10px] border-2 border-white/15 bg-[#182426]/45 px-3 py-1.5 shadow-[0_3px_0_rgba(0,0,0,0.35)] backdrop-blur-sm">
+                    <span className="text-[20px] leading-none tracking-wide text-white [text-shadow:1px_1px_0_rgba(0,0,0,0.9)]">
+                        Jimbo<span className="text-[#fe5f55]">OS</span>
+                    </span>
+                    <span className="text-[11px] uppercase tracking-[0.18em] text-[#b7c7ca]">Desktop</span>
+                </div>
+
+                <div className="pointer-events-none absolute top-4 right-4 z-[3] hidden sm:flex items-center gap-2.5 rounded-[10px] border-2 border-white/15 bg-[#182426]/45 px-3 py-1.5 shadow-[0_3px_0_rgba(0,0,0,0.35)] backdrop-blur-sm">
+                    <span className="relative flex h-2 w-2">
+                        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#4bc292] opacity-60" />
+                        <span className="relative inline-flex h-2 w-2 rounded-full bg-[#4bc292]" />
+                    </span>
+                    <span className="text-[11px] uppercase tracking-[0.16em] text-[#b7c7ca]">Motely online</span>
+                    <span className="text-[13px] tabular-nums text-[#f5b841]">
+                        {clockNow.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                    </span>
+                </div>
                 
                 {/* Background Home Screen (Clicking it focuses desktop) */}
-                <div className="relative z-[2] h-full w-full pb-12" onMouseDown={() => focusWindow(null)}>
-                     <HomeScreen items={desktopItems} onLaunch={handleLaunch} />
+                <div className="relative z-[2] h-full w-full pb-28 pt-2" onMouseDown={() => focusWindow(null)}>
+                     <HomeScreen
+                        items={desktopItems}
+                        onLaunch={handleLaunch}
+                        openIds={openWindows.map((w) => w.id)}
+                     />
                 </div>
 
                 {/* Windows */}
@@ -669,34 +724,37 @@ Body: ${emailToSummarize.body}`);
                 <InkLayer active={inkMode} strokes={strokes} setStrokes={setStrokes} isProcessing={isProcessing} />
 
                 {toast && (
-                    // Notification Card
-                    <div className={`toast-card absolute bottom-32 left-1/2 -translate-x-1/2 bg-zinc-800/95 backdrop-blur-xl text-white px-5 sm:px-8 py-4 sm:py-6 rounded-[1.5rem] sm:rounded-[2rem] shadow-3xl z-[9999] animate-in slide-in-from-bottom-10 fade-in duration-300 border border-zinc-700/50 pointer-events-auto flex flex-col gap-2 transition-all ${toast.title === 'Summary' ? 'w-[min(42rem,92vw)]' : 'w-[min(32rem,92vw)]'}`}>
+                    <div
+                        className={`toast-card absolute bottom-32 left-1/2 -translate-x-1/2 z-[9999] pointer-events-auto flex flex-col gap-2 rounded-[12px] border-[3px] border-[#b9c2d2] border-b-[#6f7987] bg-[#223033]/96 px-5 sm:px-6 py-4 shadow-[0_8px_0_rgba(0,0,0,0.45),0_20px_36px_rgba(0,0,0,0.45)] backdrop-blur-md animate-in slide-in-from-bottom-8 fade-in duration-250 ${toast.title === 'Summary' ? 'w-[min(42rem,92vw)]' : 'w-[min(34rem,92vw)]'}`}
+                    >
                         {toast.title ? (
                             <>
-                                <div className="flex items-center gap-3 border-b border-white/10 pb-3 mb-1">
-                                     <span className="relative flex h-3 w-3 flex-shrink-0">
-                                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-sky-400 opacity-75"></span>
-                                      <span className="relative inline-flex rounded-full h-3 w-3 bg-sky-500"></span>
+                                <div className="flex items-center gap-3 border-b-2 border-white/10 pb-2.5 mb-0.5">
+                                    <span className="relative flex h-3.5 w-3.5 flex-shrink-0">
+                                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#009dff] opacity-60"></span>
+                                        <span className="relative inline-flex rounded-full h-3.5 w-3.5 bg-[#009dff] border border-white/30"></span>
                                     </span>
-                                    <h3 className={`${toast.title === 'Summary' ? 'text-2xl sm:text-4xl' : 'text-xl sm:text-2xl'} font-bold text-sky-400 tracking-tight`}>{toast.title}</h3>
+                                    <h3 className={`${toast.title === 'Summary' ? 'text-2xl sm:text-3xl' : 'text-xl sm:text-2xl'} text-[#f5b841] tracking-wide [text-shadow:1px_1px_0_rgba(0,0,0,0.85)]`}>{toast.title}</h3>
                                 </div>
-                                <div className={`text-zinc-200 leading-normal whitespace-pre-wrap ${toast.title === 'Summary' ? 'text-base sm:text-xl' : 'text-sm sm:text-base'}`}>
+                                <div className={`text-[#e8eff0] leading-relaxed whitespace-pre-wrap ${toast.title === 'Summary' ? 'text-base sm:text-lg' : 'text-sm sm:text-base'}`}>
                                     {toast.message}
                                 </div>
                             </>
                         ) : (
-                            <div className="flex items-start gap-4">
-                                <span className="relative flex h-4 w-4 mt-1 flex-shrink-0">
-                                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-sky-400 opacity-75"></span>
-                                  <span className="relative inline-flex rounded-full h-4 w-4 bg-sky-500"></span>
+                            <div className="flex items-start gap-3.5">
+                                <span className="relative flex h-4 w-4 mt-0.5 flex-shrink-0">
+                                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#4bc292] opacity-55"></span>
+                                    <span className="relative inline-flex rounded-full h-4 w-4 bg-[#4bc292] border border-white/30"></span>
                                 </span>
-                                <span className="leading-relaxed flex-1 text-base font-medium whitespace-pre-wrap">{toast.message}</span>
+                                <span className="leading-relaxed flex-1 text-[15px] sm:text-base text-[#e8eff0] whitespace-pre-wrap [text-shadow:1px_1px_0_rgba(0,0,0,0.35)]">{toast.message}</span>
                             </div>
                         )}
                     </div>
                 )}
             </div>
-            <AttributionBanner className="fixed bottom-0 inset-x-0 z-[2500]" />
+            <div className="fixed bottom-0 inset-x-0 z-[2500]">
+                <AttributionBanner />
+            </div>
         </div>
         )
     );

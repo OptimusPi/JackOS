@@ -2343,8 +2343,22 @@ export const JamlSearcher: React.FC<JamlSearcherProps> = ({
             />
           </nav>
 
-          {/* Zone 3: Single Primary Action (Vibe Out Shader Toggle) */}
-          <div className="flex items-center shrink-0">
+          {/* Zone 3: Desktop switch + Vibe Out Shader Toggle */}
+          <div className="flex items-center gap-1.5 shrink-0">
+            {onToggleDesktop && (
+              <BalButton
+                tone="slate"
+                size="xs"
+                onClick={() => {
+                  playCardClick(1.06);
+                  onToggleDesktop();
+                }}
+                title={isFullscreen ? 'Switch to JimboOS desktop' : 'Open seedfinder fullscreen'}
+              >
+                {isFullscreen ? <Monitor size={13} /> : <Maximize2 size={13} />}
+                <span className="hidden sm:inline">{isFullscreen ? 'Desktop' : 'Full Window'}</span>
+              </BalButton>
+            )}
             <BalButton
               tone="purple"
               size="xs"

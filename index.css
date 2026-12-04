@@ -282,6 +282,26 @@
     box-shadow: 0 3px 0 rgba(0, 0, 0, 0.55);
   }
 
+  .balatro-dock {
+    background: linear-gradient(180deg, rgba(58, 80, 85, 0.96), rgba(40, 56, 59, 0.96));
+    border-top: 2px solid rgba(185, 194, 210, 0.95);
+    border-left: 2px solid rgba(185, 194, 210, 0.75);
+    border-right: 2px solid rgba(185, 194, 210, 0.75);
+    border-bottom: 3px solid rgba(0, 0, 0, 0.55);
+    border-radius: 14px;
+    box-shadow:
+      0 8px 0 rgba(0, 0, 0, 0.35),
+      0 18px 32px rgba(0, 0, 0, 0.45),
+      inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    backdrop-filter: blur(10px);
+  }
+
+  .desktop-vignette {
+    background:
+      radial-gradient(ellipse at center, rgba(0, 0, 0, 0) 45%, rgba(0, 0, 0, 0.18) 100%),
+      linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(0, 0, 0, 0.08));
+  }
+
   /* Balatro card edition overlays */
   .bal-edition-foil::after {
     content: '';
