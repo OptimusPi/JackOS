@@ -1,7 +1,7 @@
 import PartySocket from 'partysocket';
 
 /** Streams finds from the local JackOS search into a seedfinder Search Party room (Cloudflare DO). */
-const HOST = (import.meta as unknown as { env?: Record<string, string> }).env?.VITE_PARTY_HOST || 'seedfinder-app.optimuspi.workers.dev';
+const HOST = (import.meta as unknown as { env?: Record<string, string> }).env?.VITE_PARTY_HOST || 'seedfinder.app';
 
 let socket: PartySocket | null = null;
 let currentRoom = '';
