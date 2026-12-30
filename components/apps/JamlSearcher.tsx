@@ -1690,8 +1690,10 @@ export const JamlSearcher: React.FC<JamlSearcherProps> = ({
         .withSeedAnalyzeProvider(riderDesc)
         .withProgressCallback((p) => {
           setProgress(p);
-        })
-        .withScoredResultCallback((scored: MotelyScoredSeedResult) => {
+        });
+
+      if (settings.seedScoreDesc) {
+        settings = settings.withScoredResultCallback((scored: MotelyScoredSeedResult) => {
           const s = scored.seed.toUpperCase();
           if (seen.has(s)) return;
           seen.add(s);
@@ -1706,8 +1708,9 @@ export const JamlSearcher: React.FC<JamlSearcherProps> = ({
             firstSeedCaptured = true;
             analyzeSeedNow({ seed: s, deck, stake });
           }
-        })
-        .withSeedMatchCallback((seed: string) => {
+        });
+      } else {
+        settings = settings.withSeedMatchCallback((seed: string) => {
           const s = seed.toUpperCase();
           if (seen.has(s)) return;
           seen.add(s);
@@ -1719,6 +1722,7 @@ export const JamlSearcher: React.FC<JamlSearcherProps> = ({
             analyzeSeedNow({ seed: s, deck, stake });
           }
         });
+      }
 
       if (searchMode === 'random') {
         settings = settings.withRandomSearch(500_000);
