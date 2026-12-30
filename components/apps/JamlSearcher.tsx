@@ -123,6 +123,7 @@ import {
   syncAnalyzerLocation,
 } from '../../lib/jamlyzerConfig';
 import { SeedFinds } from './SeedFinds';
+import { cleanRoomName, connectParty, disconnectParty, partyRoomUrl, shareFind } from '../../lib/partyShare';
 import { scanLoopFinds } from '../../lib/seedLoopWatch';
 import {
   ClauseSection,
@@ -785,6 +786,7 @@ export const JamlSearcher: React.FC<JamlSearcherProps> = ({
   const [keywordsText, setKeywordsText] = useState<string>('JIMBO, BALATRO, WEE');
   const [seedListText, setSeedListText] = useState<string>('ALEEB, 2K9H9HN, 7LB2WVPK, 3253599, 8F9L9');
   const [maxMatches, setMaxMatches] = useState<number>(8);
+  const [partyRoom, setPartyRoom] = useState<string>('');
   const [autoAnalyzeFirst, setAutoAnalyzeFirst] = useState<boolean>(true);
   const [sfxOn, setSfxOn] = useState<boolean>(true);
   const [reducedMotion, setReducedMotion] = useState<boolean>(false);
@@ -1652,6 +1654,7 @@ export const JamlSearcher: React.FC<JamlSearcherProps> = ({
     setResults([]);
     setProgress(null);
     setIsSearching(true);
+      if (partyRoom.trim()) connectParty(partyRoom); else disconnectParty();
 
     try {
       const config = JamlConfigLoader.fromJaml(jaml);
@@ -1698,6 +1701,7 @@ export const JamlSearcher: React.FC<JamlSearcherProps> = ({
           if (seen.has(s)) return;
           seen.add(s);
           playChipChime(matchCount++);
+          shareFind(s, scored.score);
           const cachedRider = riderCache.get(s);
           setResults((prev) => {
             const next = [...prev, { seed: s, score: scored.score, rider: cachedRider }];
@@ -1715,6 +1719,7 @@ export const JamlSearcher: React.FC<JamlSearcherProps> = ({
           if (seen.has(s)) return;
           seen.add(s);
           playChipChime(matchCount++);
+          shareFind(s, 0);
           const cachedRider = riderCache.get(s);
           setResults((prev) => [...prev, { seed: s, score: 0, rider: cachedRider }]);
           if (!firstSeedCaptured && autoAnalyzeFirst) {
@@ -3968,6 +3973,9 @@ export const JamlSearcher: React.FC<JamlSearcherProps> = ({
                   </BalButton>
                 </div>
               )}
+
+              <BalInput label="Party room (share finds)" value={partyRoom} onChange={(v: string) => setPartyRoom(cleanRoomName(v))} />
+              {partyRoom ? <a className="text-xs underline" href={partyRoomUrl(partyRoom)} target="_blank" rel="noreferrer">Open room {partyRoom}</a> : null}
 
               <BalChipCounter
                 leftLabel="Seeds"
