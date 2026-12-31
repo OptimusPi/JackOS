@@ -1,6 +1,5 @@
 import React, { useEffect, useRef } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { Tooltip } from 'jaml-ui';
 import {
   BOSS_DESCRIPTIONS,
   SpriteCell,
@@ -11,7 +10,7 @@ import {
   getTagSpriteCell,
   getVoucherSpriteCell,
 } from '../../lib/motelySprites';
-import { BalButton } from './primitives';
+import { BalButton, Tooltip } from './primitives';
 
 export const BalSheetSprite: React.FC<{
   cell: SpriteCell;

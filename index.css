@@ -1,6 +1,6 @@
-@import "jaml-ui/styles.css";
+@import "jaml-ui/fonts.css";
+@import "jaml-ui/jimbo.css";
 @import "tailwindcss";
-@import "jaml-ui/tailwind.css";
 
 @theme {
   --color-bal-red: #fe5f55;
@@ -19,6 +19,13 @@
   --j-z-backdrop: 5000;
   --j-z-dialog: 5010;
   --j-z-popover: 5050;
+  --j-background: var(--j-darkest);
+  --j-text: var(--j-white);
+  --j-text-muted: var(--j-grey);
+  --j-border: var(--j-border-silver);
+  --j-focus: var(--j-gold);
+  --j-blue-deep: var(--j-dark-blue);
+  --j-red-deep: var(--j-dark-red);
 }
 
 @layer base {

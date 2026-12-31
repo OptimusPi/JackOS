@@ -1,34 +1,91 @@
-import React, { useId, useState } from 'react';
+import React, { useId, useRef, useState } from 'react';
 import {
-  Badge,
-  Button,
-  Cycle,
-  Dialog,
-  Panel,
-  Select,
-  Slider,
-  Switch,
-  Tab,
-  TabList,
-  Tabs,
-  TextField,
-  Tooltip,
-  TooltipProvider,
-  type Tone as JamlTone,
-} from 'jaml-ui';
-import { Check, Copy } from 'lucide-react';
-import { BalSize, BalTone } from './tokens';
+  JimboBadge,
+  JimboButton,
+  JimboInset,
+  JimboModal,
+  JimboPanel,
+  JimboTextInput,
+  type JimboButtonProps,
+} from 'jaml-ui/ui';
+import { Check, ChevronLeft, ChevronRight, Copy } from 'lucide-react';
+import { BAL_TONES, BalSize, BalTone } from './tokens';
 
-export { Badge, Tooltip, TooltipProvider };
+export { JimboBadge as Badge };
 
-function toJamlTone(tone: BalTone): JamlTone {
+type JimboButtonTone = NonNullable<JimboButtonProps['tone']>;
+
+function toJimboButtonTone(tone: BalTone): JimboButtonTone {
   if (tone === 'gold') return 'orange';
-  if (tone === 'slate') return 'blue';
+  if (tone === 'slate' || tone === 'purple') return 'grey';
   return tone;
 }
 
 /* ============================================================================
- * BalButton — Thin adapter over jaml-ui <Button>
+ * Tooltip & TooltipProvider — Zero-dep Balatro floating tooltip
+ * ============================================================================ */
+export const TooltipProvider: React.FC<{ delay?: number; children: React.ReactNode }> = ({
+  children,
+}) => <>{children}</>;
+
+export interface TooltipProps {
+  content: React.ReactNode;
+  side?: 'top' | 'bottom' | 'left' | 'right';
+  delay?: number;
+  children: React.ReactNode;
+}
+
+export const Tooltip: React.FC<TooltipProps> = ({
+  content,
+  side = 'top',
+  delay = 140,
+  children,
+}) => {
+  const [open, setOpen] = useState(false);
+  const timerRef = useRef<number | null>(null);
+
+  const show = () => {
+    if (timerRef.current) window.clearTimeout(timerRef.current);
+    timerRef.current = window.setTimeout(() => setOpen(true), delay);
+  };
+  const hide = () => {
+    if (timerRef.current) window.clearTimeout(timerRef.current);
+    timerRef.current = null;
+    setOpen(false);
+  };
+
+  const posClass =
+    side === 'bottom'
+      ? 'top-full left-1/2 -translate-x-1/2 mt-1.5'
+      : side === 'left'
+      ? 'right-full top-1/2 -translate-y-1/2 mr-1.5'
+      : side === 'right'
+      ? 'left-full top-1/2 -translate-y-1/2 ml-1.5'
+      : 'bottom-full left-1/2 -translate-x-1/2 mb-1.5';
+
+  return (
+    <span
+      className="relative inline-flex"
+      onPointerEnter={show}
+      onPointerLeave={hide}
+      onFocus={show}
+      onBlur={hide}
+    >
+      {children}
+      {open && content != null && (
+        <span
+          role="tooltip"
+          className={`pointer-events-none absolute z-[5050] w-max max-w-[300px] rounded-[6px] border-2 border-[var(--j-border-silver)] bg-[#142023]/98 px-2.5 py-1.5 text-[12px] leading-snug text-white shadow-[0_4px_0_rgba(0,0,0,0.55)] ${posClass}`}
+        >
+          {content}
+        </span>
+      )}
+    </span>
+  );
+};
+
+/* ============================================================================
+ * BalButton — Thin adapter over jaml-ui/ui <JimboButton>
  * ============================================================================ */
 export interface BalButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   tone?: BalTone;
@@ -39,37 +96,38 @@ export interface BalButtonProps extends React.ButtonHTMLAttributes<HTMLButtonEle
 }
 
 export const BalButton: React.FC<BalButtonProps> = ({
-  tone = 'orange',
-  size = 'md',
+  tone = 'orange' as BalTone,
+  size = 'md' as BalSize,
   block = false,
   active = false,
   disabled,
   disabledReason,
   className = '',
+  title,
   children,
   ...rest
-}) => {
-  const resolvedTone = tone as BalTone;
-  const customToneAttr = resolvedTone === 'gold' || resolvedTone === 'slate' ? resolvedTone : undefined;
+}: BalButtonProps) => {
+  const customToneAttr =
+    tone === 'gold' || tone === 'slate' || tone === 'purple' ? tone : undefined;
   return (
-    <Button
-      tone={toJamlTone(resolvedTone)}
+    <JimboButton
+      tone={toJimboButtonTone(tone)}
       size={size}
-      block={block}
+      fullWidth={block}
       disabled={disabled}
-      disabledReason={disabledReason}
+      title={disabled && disabledReason ? disabledReason : title}
       data-pressed={active ? '' : undefined}
       data-bal-tone={customToneAttr}
       className={className}
       {...rest}
     >
       {children}
-    </Button>
+    </JimboButton>
   );
 };
 
 /* ============================================================================
- * BalPanel — Thin adapter over jaml-ui <Panel>
+ * BalPanel — Thin adapter over jaml-ui/ui <JimboPanel> / <JimboInset>
  * ============================================================================ */
 export interface BalPanelProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'title'> {
   title?: React.ReactNode;
@@ -85,36 +143,43 @@ export const BalPanel: React.FC<BalPanelProps> = ({
   children,
   ...rest
 }) => {
-  const panelVariant = variant === 'inset' ? 'inset' : 'raised';
-  const hasCustomHeader = rightSlot != null || (title != null && typeof title !== 'string');
+  const header =
+    title != null || rightSlot != null ? (
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-1.5 border-b border-white/10">
+        {title != null && (
+          <h3 className="m-0 min-w-0 text-[17px] leading-tight tracking-wide text-white [text-shadow:1px_1px_0_rgba(0,0,0,0.8)]">
+            {title}
+          </h3>
+        )}
+        {rightSlot && (
+          <div className="flex flex-wrap items-center gap-1.5 max-w-full">{rightSlot}</div>
+        )}
+      </div>
+    ) : null;
+
+  if (variant === 'inset') {
+    return (
+      <JimboInset className={`w-full min-w-0 max-w-full grid gap-2 p-2.5 ${className}`} {...rest}>
+        {header}
+        {children}
+      </JimboInset>
+    );
+  }
 
   return (
-    <Panel
-      variant={panelVariant}
-      title={hasCustomHeader ? undefined : title}
+    <JimboPanel
       data-felt={variant === 'felt' ? 'true' : undefined}
-      className={`w-full min-w-0 max-w-full ${className}`}
+      className={`w-full min-w-0 max-w-full grid gap-2.5 p-3 ${className}`}
       {...rest}
     >
-      {hasCustomHeader && (
-        <div className="flex flex-wrap items-center justify-between gap-2 pb-1.5 border-b border-white/10">
-          {title != null && (
-            <h3 className="m-0 min-w-0 text-[17px] leading-tight tracking-wide text-white [text-shadow:1px_1px_0_rgba(0,0,0,0.8)]">
-              {title}
-            </h3>
-          )}
-          {rightSlot && (
-            <div className="flex flex-wrap items-center gap-1.5 max-w-full">{rightSlot}</div>
-          )}
-        </div>
-      )}
+      {header}
       {children}
-    </Panel>
+    </JimboPanel>
   );
 };
 
 /* ============================================================================
- * BalChipCounter — Compact Balatro readout on jaml-ui inset <Panel>
+ * BalChipCounter — Compact Balatro readout on jaml-ui/ui <JimboInset>
  * ============================================================================ */
 export interface BalChipCounterProps {
   leftLabel: string;
@@ -133,7 +198,7 @@ export const BalChipCounter: React.FC<BalChipCounterProps> = ({
   footerLeft,
   footerRight,
 }) => (
-  <Panel variant="inset" className="w-full">
+  <JimboInset className="w-full grid gap-1.5 p-2">
     <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-1.5">
       <div className="rounded-[6px] bg-[var(--j-blue)] border-b-[3px] border-[var(--j-blue-deep)] px-2.5 py-1.5 text-right">
         <div className="text-[11px] uppercase tracking-wider text-white/85 leading-none">
@@ -161,11 +226,11 @@ export const BalChipCounter: React.FC<BalChipCounterProps> = ({
         <span className="text-[var(--j-gold)]">{footerRight}</span>
       </div>
     )}
-  </Panel>
+  </JimboInset>
 );
 
 /* ============================================================================
- * BalCycle — Direct adapter over jaml-ui <Cycle>
+ * BalCycle — Balatro left/right option stepper
  * ============================================================================ */
 export interface BalCycleOption<T extends string | number> {
   value: T;
@@ -189,27 +254,74 @@ export function BalCycle<T extends string | number>({
   value,
   onChange,
   tone = 'red',
-  pips,
+  pips = false,
   loop = true,
   disabled = false,
 }: BalCycleProps<T>) {
+  const idx = Math.max(
+    0,
+    options.findIndex((o) => o.value === value),
+  );
+  const current = options[idx] ?? options[0];
+
+  const step = (delta: -1 | 1) => {
+    if (disabled || options.length === 0) return;
+    let next = idx + delta;
+    if (loop) next = (next + options.length) % options.length;
+    else next = Math.max(0, Math.min(options.length - 1, next));
+    if (options[next]) onChange(options[next].value);
+  };
+
   return (
-    <Cycle<T>
-      label={label}
-      options={options}
-      value={value}
-      onValueChange={onChange}
-      tone={toJamlTone(tone)}
-      pips={pips}
-      loop={loop}
-      disabled={disabled}
-      className="w-full"
-    />
+    <div className="grid gap-1 w-full min-w-0">
+      {label && (
+        <span className="text-[13px] text-[var(--j-text-muted)] text-center [text-shadow:1px_1px_0_var(--j-text-shadow)]">
+          {label}
+        </span>
+      )}
+      <div className="grid grid-cols-[32px_minmax(0,1fr)_32px] items-center gap-1.5 w-full min-w-0">
+        <BalButton
+          type="button"
+          tone={tone}
+          size="xs"
+          disabled={disabled || (!loop && idx <= 0)}
+          aria-label={`Previous ${label}`}
+          onClick={() => step(-1)}
+        >
+          <ChevronLeft size={14} />
+        </BalButton>
+        <div className="min-w-0 truncate rounded-[6px] border-2 border-[var(--j-border)] bg-[var(--j-surface-inset)] px-2.5 py-1.5 text-center text-[15px] text-white">
+          {current?.label ?? String(value)}
+        </div>
+        <BalButton
+          type="button"
+          tone={tone}
+          size="xs"
+          disabled={disabled || (!loop && idx >= options.length - 1)}
+          aria-label={`Next ${label}`}
+          onClick={() => step(1)}
+        >
+          <ChevronRight size={14} />
+        </BalButton>
+      </div>
+      {pips && options.length > 1 && (
+        <div className="flex justify-center gap-1 pt-0.5">
+          {options.map((o, i) => (
+            <span
+              key={String(o.value)}
+              className={`h-1.5 w-1.5 rounded-full ${
+                i === idx ? 'bg-[var(--j-gold)]' : 'bg-white/25'
+              }`}
+            />
+          ))}
+        </div>
+      )}
+    </div>
   );
 }
 
 /* ============================================================================
- * BalSelect — Direct adapter over jaml-ui <Select> (@base-ui/react)
+ * BalSelect — Native accessible select styled with jaml-ui tokens
  * ============================================================================ */
 export interface BalSelectItem<T extends string> {
   value: T;
@@ -231,26 +343,44 @@ export function BalSelect<T extends string>({
   items,
   value,
   onChange,
-  placeholder = 'Select…',
+  placeholder,
   disabled = false,
 }: BalSelectProps<T>) {
+  const id = useId();
   return (
-    <Select<T>
-      label={label ?? ''}
-      items={items}
-      value={value}
-      onValueChange={(next) => {
-        if (next !== null) onChange(next);
-      }}
-      placeholder={placeholder}
-      disabled={disabled}
-      className="w-full min-w-0"
-    />
+    <div className="grid gap-1 w-full min-w-0">
+      {label && (
+        <label
+          htmlFor={id}
+          className="text-[13px] tracking-wide text-[var(--j-text-muted)] [text-shadow:1px_1px_0_var(--j-text-shadow)]"
+        >
+          {label}
+        </label>
+      )}
+      <select
+        id={id}
+        value={value}
+        disabled={disabled}
+        onChange={(e) => onChange(e.target.value as T)}
+        className="w-full min-w-0 min-h-[38px] rounded-[6px] border-2 border-[var(--j-border)] bg-[var(--j-surface-inset)] px-2.5 py-1.5 text-[15px] text-white focus:outline-none focus:border-[var(--j-focus)] disabled:opacity-50"
+      >
+        {placeholder && (
+          <option value="" disabled>
+            {placeholder}
+          </option>
+        )}
+        {items.map((item) => (
+          <option key={item.value} value={item.value} disabled={item.disabled} className="bg-[#182426] text-white">
+            {item.label}
+          </option>
+        ))}
+      </select>
+    </div>
   );
 }
 
 /* ============================================================================
- * BalSlider — Direct adapter over jaml-ui <Slider> (@base-ui/react)
+ * BalSlider — Range slider styled with jaml-ui tokens
  * ============================================================================ */
 export interface BalSliderProps {
   label: string;
@@ -274,25 +404,35 @@ export const BalSlider: React.FC<BalSliderProps> = ({
   tone = 'red',
   hideValue = false,
   disabled = false,
-}) => (
-  <Slider
-    label={label}
-    tone={toJamlTone(tone as BalTone)}
-    value={value}
-    onValueChange={(next) => {
-      if (typeof next === 'number') onChange(next);
-    }}
-    min={min}
-    max={max}
-    step={step}
-    hideValue={hideValue}
-    disabled={disabled}
-    className="w-full"
-  />
-);
+}) => {
+  const id = useId();
+  const accent = BAL_TONES[tone]?.face ?? '#fe5f55';
+  return (
+    <div className="grid gap-1 w-full min-w-0">
+      <div className="flex items-center justify-between gap-2 text-[13px]">
+        <label htmlFor={id} className="text-[var(--j-text-muted)]">
+          {label}
+        </label>
+        {!hideValue && <span className="tabular-nums text-white">{value}</span>}
+      </div>
+      <input
+        id={id}
+        type="range"
+        min={min}
+        max={max}
+        step={step}
+        value={value}
+        disabled={disabled}
+        style={{ accentColor: accent }}
+        onChange={(e) => onChange(Number(e.target.value))}
+        className="w-full cursor-pointer disabled:opacity-50"
+      />
+    </div>
+  );
+};
 
 /* ============================================================================
- * BalSwitch — Direct adapter over jaml-ui <Switch> (@base-ui/react)
+ * BalSwitch — Balatro toggle switch
  * ============================================================================ */
 export interface BalSwitchProps {
   label: string;
@@ -308,18 +448,34 @@ export const BalSwitch: React.FC<BalSwitchProps> = ({
   onChange,
   tone = 'red',
   disabled = false,
-}) => (
-  <Switch
-    label={label}
-    tone={toJamlTone(tone as BalTone)}
-    checked={checked}
-    onCheckedChange={onChange}
-    disabled={disabled}
-  />
-);
+}) => {
+  const face = BAL_TONES[tone]?.face ?? '#4bc292';
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      disabled={disabled}
+      onClick={() => !disabled && onChange(!checked)}
+      className="inline-flex items-center justify-between gap-2.5 text-left disabled:opacity-50 cursor-pointer"
+    >
+      <span className="text-[14px] text-white">{label}</span>
+      <span
+        style={{ backgroundColor: checked ? face : 'var(--j-surface-inset)' }}
+        className="relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border-2 border-[var(--j-border)] p-0.5 transition-colors"
+      >
+        <span
+          className={`inline-block h-4 w-4 rounded-full bg-white shadow transition-transform ${
+            checked ? 'translate-x-5' : 'translate-x-0'
+          }`}
+        />
+      </span>
+    </button>
+  );
+};
 
 /* ============================================================================
- * BalTabs — Direct adapter over jaml-ui <Tabs> with bouncing Balatro arrow
+ * BalTabs — Balatro tab bar
  * ============================================================================ */
 export interface BalTabOption<T extends string> {
   value: T;
@@ -344,28 +500,34 @@ export function BalTabs<T extends string>({
   compact?: boolean;
 }) {
   return (
-    <Tabs
-      tone={toJamlTone(tone)}
-      size={size}
-      value={value}
-      onValueChange={(val) => {
-        if (typeof val === 'string') onChange(val as T);
-      }}
-      className={`${compact ? 'j-tabs--compact' : ''} ${className}`}
+    <div
+      role="tablist"
+      aria-label="View Tabs"
+      className={`flex flex-wrap items-center ${compact ? 'gap-1' : 'gap-1.5'} ${className}`}
     >
-      <TabList aria-label="View Tabs">
-        {tabs.map((tab) => (
-          <Tab key={tab.value} value={tab.value}>
+      {tabs.map((tab) => {
+        const isActive = tab.value === value;
+        return (
+          <BalButton
+            key={tab.value}
+            type="button"
+            role="tab"
+            aria-selected={isActive}
+            tone={isActive ? tone : 'slate'}
+            size={size}
+            active={isActive}
+            onClick={() => onChange(tab.value)}
+          >
             {tab.label}
-          </Tab>
-        ))}
-      </TabList>
-    </Tabs>
+          </BalButton>
+        );
+      })}
+    </div>
   );
 }
 
 /* ============================================================================
- * BalInput — Direct adapter over jaml-ui <TextField> (@base-ui/react)
+ * BalInput — Thin adapter over jaml-ui/ui <JimboTextInput>
  * ============================================================================ */
 export interface BalInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   label?: string;
@@ -379,15 +541,29 @@ export const BalInput: React.FC<BalInputProps> = ({
   mono = false,
   className = '',
   ...rest
-}) => (
-  <TextField
-    label={label ?? ''}
-    error={error ?? undefined}
-    mono={mono}
-    className={`w-full min-w-0 ${className}`}
-    {...rest}
-  />
-);
+}) => {
+  const id = useId();
+  return (
+    <div className="grid gap-1 w-full min-w-0">
+      {label && (
+        <label
+          htmlFor={id}
+          className="text-[13px] tracking-wide text-[var(--j-text-muted)] [text-shadow:1px_1px_0_var(--j-text-shadow)]"
+        >
+          {label}
+        </label>
+      )}
+      <JimboTextInput
+        id={id}
+        className={`w-full min-w-0 min-h-[38px] ${mono ? 'font-mono' : ''} ${
+          error ? 'border-[var(--j-red)]' : ''
+        } ${className}`}
+        {...rest}
+      />
+      {error && <span className="text-[12px] text-[var(--j-red)]">{error}</span>}
+    </div>
+  );
+};
 
 /* ============================================================================
  * BalTextArea — Styled with jaml-ui CSS tokens
@@ -395,7 +571,6 @@ export const BalInput: React.FC<BalInputProps> = ({
 export interface BalTextAreaProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
   label?: string;
   error?: string | null;
-  /** Kept for parity with BalInput; the textarea always uses the code font. */
   mono?: boolean;
 }
 
@@ -451,18 +626,18 @@ export const BalSeedChip: React.FC<{
   };
 
   return (
-    <Button tone={copied ? 'green' : 'blue'} size="xs" onClick={handleCopy}>
+    <BalButton tone={copied ? 'green' : 'blue'} size="xs" onClick={handleCopy}>
       <span className="font-mono tracking-widest">{seed}</span>
       {typeof score === 'number' && score > 0 && (
         <span className="text-[var(--j-gold)]">+{score}</span>
       )}
       {copied ? <Check size={12} /> : <Copy size={12} />}
-    </Button>
+    </BalButton>
   );
 };
 
 /* ============================================================================
- * BalDialog — Direct adapter over jaml-ui <Dialog> (@base-ui/react)
+ * BalDialog — Thin adapter over jaml-ui/ui <JimboModal>
  * ============================================================================ */
 export const BalDialog: React.FC<{
   open: boolean;
@@ -471,16 +646,10 @@ export const BalDialog: React.FC<{
   description?: string;
   children: React.ReactNode;
 }> = ({ open, onClose, title, description, children }) => (
-  <Dialog
-    open={open}
-    onOpenChange={(isOpen) => {
-      if (!isOpen) onClose();
-    }}
-    title={title}
-    description={description}
-    backLabel="Close"
-    backTone="orange"
-  >
+  <JimboModal open={open} onClose={onClose} title={title}>
+    {description && (
+      <p className="m-0 pb-2 text-[13px] text-[var(--j-text-muted)]">{description}</p>
+    )}
     {children}
-  </Dialog>
+  </JimboModal>
 );

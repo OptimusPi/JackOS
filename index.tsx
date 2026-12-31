@@ -4,7 +4,7 @@
 */
 import React from 'react';
 import ReactDOM from 'react-dom/client';
-import { TooltipProvider } from 'jaml-ui';
+import { TooltipProvider } from './components/balatro-ui/primitives';
 import { App } from './App';
 import './index.css';
 

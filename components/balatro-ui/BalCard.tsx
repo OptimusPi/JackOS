@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Tooltip } from 'jaml-ui';
+import { Tooltip } from './primitives';
 import { MotelyItem } from 'motely-wasm';
 import {
   DecodedCardInfo,

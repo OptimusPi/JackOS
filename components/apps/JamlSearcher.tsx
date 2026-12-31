@@ -3974,7 +3974,7 @@ export const JamlSearcher: React.FC<JamlSearcherProps> = ({
                 </div>
               )}
 
-              <BalInput label="Party room (share finds)" value={partyRoom} onChange={(v: string) => setPartyRoom(cleanRoomName(v))} />
+              <BalInput label="Party room (share finds)" value={partyRoom} onChange={(e) => setPartyRoom(cleanRoomName(e.target.value))} />
               {partyRoom ? <a className="text-xs underline" href={partyRoomUrl(partyRoom)} target="_blank" rel="noreferrer">Open room {partyRoom}</a> : null}
 
               <BalChipCounter

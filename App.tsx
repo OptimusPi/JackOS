@@ -221,7 +221,7 @@ export const App: React.FC = () => {
         }
         setToast({ message, title });
         if (autoDismiss) {
-            timeoutRef.current = setTimeout(() => {
+            timeoutRef.current = window.setTimeout(() => {
                 setToast(null);
                 timeoutRef.current = null;
             }, 6000);
